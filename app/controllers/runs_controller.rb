@@ -9,6 +9,7 @@ class RunsController < ApplicationController
     if result == :ok
       ActiveSupport::Notifications.instrument("energy_x.beat_committed", step_index: run.step_index)
       EnergyX::Providers::Nokia.latest
+      EnergyX::Providers::OpenMeteo.latest
     end
     render_streams(result == :stale ? :conflict : :ok)
   end

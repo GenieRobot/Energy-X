@@ -1353,7 +1353,8 @@
    "error": null,
    "detail": "Home evening 150 kWh · lot-000002"
   },
-  "nokia": null
+  "nokia": null,
+  "open_meteo": null
  },
  "blackout": {
   "phase": "none",

@@ -26,4 +26,11 @@
     <% end %>
   </div>
   <div style="font-size:11px;color:#C6D3DC">Lost value at the €183/MWh average evening price · CO₂ at ~€49 and 0.65 t per wasted MWh (2025 estimate, pv magazine)</div>
+  <div id="waste-weather" style="font-size:11px;color:#C6D3DC;border-top:1px solid #FFFFFF1F;padding-top:8px">
+    <% if weather_reading %>
+      Real weather, not the model · Nicosia now · <%= weather_reading["irradiance_wm2"] %> W/m² solar irradiance · <%= weather_reading["temperature_c"] %> °C · <%= weather_reading["cloud_pct"] %> % cloud · <%= mode_badge(weather["mode"]) %> · Weather data by Open-Meteo.com
+    <% else %>
+      Nicosia now · weather unavailable
+    <% end %>
+  </div>
 </div>

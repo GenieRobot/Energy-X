@@ -14,6 +14,7 @@ module EnergyX
     NOW_KEYS = %w[gen_wh excess_wh charge_in_wh gain_wh lights_wh packs_wh export_wh support_wh unmet_wh price_eur_mwh].freeze
     HISTORY_KEYS = %w[gen_wh excess_wh charge_in_wh lights_wh packs_wh export_wh support_wh unmet_wh soc_pct price_eur_mwh].freeze
     API_KEYS = %w[mode route http_status status reference amount_cents latency_ms error].freeze
+    OPEN_METEO_KEYS = %w[temperature_c cloud_pct irradiance_wm2 is_day observed_at].freeze
     PROVIDERS = [
       ["Bank of Cyprus", "custody payments", :boc],
       ["Jinius", "pack orders", :jinius],
@@ -45,7 +46,7 @@ module EnergyX
         "project" => project_section(state),
         "eleni" => { "tokens" => state["eleni_tokens"].to_i, "ert_wh" => state["ert"], "ert_issued_wh" => state["ert_issued"] },
         "packs" => { "customers" => PackOrder.sum(:customers).to_i, "reserved_wh_month" => PackOrder.sum(:wh_month).to_i },
-        "api" => PROVIDERS.to_h { |_, _, key| [key.to_s, api_section(key.to_s)] },
+        "api" => (PROVIDERS.map(&:last) + [:open_meteo]).to_h { |key| [key.to_s, api_section(key.to_s)] },
         "blackout" => { "phase" => state.dig("blackout", "phase") || "none", "support_wh" => state["support_wh"] },
         "income" => income_section(state),
         "city" => city_section(state, last, sc),
@@ -146,6 +147,7 @@ module EnergyX
       section = API_KEYS.to_h { |k| [k, op[k]] }
       section["detail"] = op.detail if op.detail
       section["stale"] = op.status != "completed" || op.response["stale"] == true if provider == "nokia"
+      section["reading"] = op.response.slice(*OPEN_METEO_KEYS) if provider == "open_meteo" && op.status == "completed"
       section
     end
 

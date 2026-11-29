@@ -39,6 +39,15 @@ class WasteSlideComponent < ApplicationComponent
       limit: p.hline(@snapshot["grid_limit_wh_per_step"].to_i) }
   end
 
+  def weather = @snapshot.dig("api", "open_meteo")
+
+  # The reading is shown only when stored, completed and present; anything else is "unavailable".
+  def weather_reading
+    return unless weather && weather["status"] == "completed"
+
+    weather["reading"].presence
+  end
+
   def grid_limit_mw
     mw(@snapshot["grid_limit_wh_per_step"].to_i)
   end

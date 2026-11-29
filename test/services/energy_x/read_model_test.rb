@@ -69,7 +69,7 @@ class EnergyX::ReadModelTest < ActiveSupport::TestCase
     # api entries are null or optional-key hashes; compare every other key recursively
     assert_equal expected.keys.sort, snap.keys.sort
     expected.except("api").each { |k, v| assert_same_keys(v, snap[k], k) }
-    assert_equal %w[boc jinius nokia], snap["api"].keys.sort
+    assert_equal %w[boc jinius nokia open_meteo], snap["api"].keys.sort
   end
 
   test "after the pre-run curtailed 24 h is 12,455,010 and there is no project" do
@@ -84,7 +84,7 @@ class EnergyX::ReadModelTest < ActiveSupport::TestCase
     assert_equal 192, snap["run"]["step_index"]
     assert_equal "00:00", snap["run"]["clock"]
     assert snap["checks"].all? { |c| c["ok"] }
-    assert_equal [nil, nil, nil], snap["api"].values
+    assert_equal [nil, nil, nil, nil], snap["api"].values
   end
 
   test "a live project, a pack order and a boc operation fill the snapshot" do
@@ -114,6 +114,17 @@ class EnergyX::ReadModelTest < ActiveSupport::TestCase
     assert_equal "DEMO-PAY-0001", boc["reference"]
     assert_equal "live", boc["mode"]
     assert_not boc.key?("detail")
+  end
+
+  test "open_meteo entry carries the stored reading only when completed" do
+    seed_run!(steps: 1)
+    assert_nil EnergyX::ReadModel.call["api"]["open_meteo"]
+    ProviderOperation.create!(provider: "open_meteo", action: "latest", event_key: "w1", mode: "live", status: "completed", route: "GET /v1/forecast",
+                              response: { "temperature_c" => 24, "cloud_pct" => 10, "irradiance_wm2" => 612, "is_day" => 1, "observed_at" => "x", "source_time" => "y" })
+    section = EnergyX::ReadModel.call["api"]["open_meteo"]
+    assert_equal({ "temperature_c" => 24, "cloud_pct" => 10, "irradiance_wm2" => 612, "is_day" => 1, "observed_at" => "x" }, section["reading"])
+    ProviderOperation.create!(provider: "open_meteo", action: "latest", event_key: "w2", mode: "live", status: "failed", route: "GET /v1/forecast", response: {})
+    assert_nil EnergyX::ReadModel.call["api"]["open_meteo"]["reading"]
   end
 
   test "nokia stale is copied from the stored response" do

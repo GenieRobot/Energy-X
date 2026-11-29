@@ -30,7 +30,7 @@ class EnergyXDemoScript
   FIXTURE_PATH = Rails.root.join("test/fixtures/files/energy_x/snapshot.json")
 
   def self.forced_simulated!
-    %w[BOC JINIUS NOKIA CHAIN].each { |name| ENV["ENERGY_X_#{name}_MODE"] = "simulated" }
+    %w[BOC JINIUS NOKIA OPEN_METEO CHAIN].each { |name| ENV["ENERGY_X_#{name}_MODE"] = "simulated" }
   end
 
   # Runs every step in order, yielding number, label and checks; stops after

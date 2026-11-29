@@ -15,7 +15,7 @@
 | `project` | `slug`, `code`, `name`, `category`, `site`, `capacity_wh`, `goal_cents`, `raised_cents`, `holders`, `status` (`none`, `funding`, `live`), `seeded`, `pct`, `feed` | The focus project. `feed`: newest 8 of `who`, `kind` (`you`, `citizen`, `company`, `institution`), `amount_cents`, `audit_seq`, `hash8` |
 | `eleni` | `tokens`, `ert_wh`, `ert_issued_wh` | The demo citizen |
 | `packs` | `customers`, `reserved_wh_month` | All reservations |
-| `api` | `boc`, `jinius`, `nokia`: each `null` or `mode` (`live`, `simulated`), `route`, `http_status`, `status` (`completed`, `pending`, `refused`, `unknown`, `failed`), `reference`, `amount_cents`, `latency_ms`, `error`, optional `detail` | Last operation per provider |
+| `api` | `boc`, `jinius`, `nokia`, `open_meteo`: each `null` or `mode` (`live`, `simulated`), `route`, `http_status`, `status` (`completed`, `pending`, `refused`, `unknown`, `failed`), `reference`, `amount_cents`, `latency_ms`, `error`, optional `detail` | Last operation per provider. `nokia` adds `stale`; `open_meteo` adds `reading` (`temperature_c`, `cloud_pct`, `irradiance_wm2`, `is_day`, `observed_at`, integers) only when completed. Display only |
 | `blackout` | `phase` (`none`, `fault`, `restore`, `done`), `support_wh` | |
 | `income` | `container_days_x10`, `delivered_wh`, `revenue_cents`, `om_cents`, `insurance_cents`, `eol_cents`, `park_cents`, `mgmt_cents`, `share_cents`, `investors_cents`, `eleni_cents` | From `EnergyX::Income`; see [finance](../../../docs/algorithms/finance.md) |
 | `city` | `lights_on_pct`, `load_w`, `saved_today_wh`, `year_saved_wh`, `year_saved_cents`, `year_co2_kg` | Yearly values are constants of the scenario |
