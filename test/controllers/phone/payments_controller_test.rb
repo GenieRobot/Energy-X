@@ -1,6 +1,15 @@
 require "test_helper"
 
 class Phone::PaymentsControllerTest < ActionDispatch::IntegrationTest
+  # minitest/mock is not bundled with Minitest 6: swap the adapter singleton method by hand.
+  def with_adapter(mod, name, recorder)
+    original = mod.method(name)
+    mod.define_singleton_method(name, &recorder)
+    yield
+  ensure
+    mod.define_singleton_method(name, &original)
+  end
+
   setup do
     EnergyX::Seed.call
     EnergyX::Funding.ensure_demo_project!
@@ -14,7 +23,7 @@ class Phone::PaymentsControllerTest < ActionDispatch::IntegrationTest
 
   def pay(key: "aaaaaaaaaaaaaaaa", amount: 250, **opts)
     recorder = ->(**kw) { @calls << kw; result(**opts) }
-    EnergyX::Providers::Boc.stub(:pay, recorder) do
+    with_adapter(EnergyX::Providers::Boc, :pay, recorder) do
       post "/phone/boc/payments", params: { amount_eur: amount, event_key: key }, as: :turbo_stream
     end
   end

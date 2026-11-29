@@ -1,8 +1,19 @@
 require "test_helper"
 
 class Phone::OrdersControllerTest < ActionDispatch::IntegrationTest
+  # minitest/mock is not bundled with Minitest 6: swap the adapter singleton method by hand.
+  def with_adapter(mod, name, recorder)
+    original = mod.method(name)
+    mod.define_singleton_method(name, &recorder)
+    yield
+  ensure
+    mod.define_singleton_method(name, &original)
+  end
+
   setup do
     EnergyX::Seed.call
+    EnergyX::Funding.ensure_demo_project!
+    EnergyX::Funding.finish!(run: Run.find_by!(slug: "demo"))
     @calls = []
   end
 
@@ -12,7 +23,7 @@ class Phone::OrdersControllerTest < ActionDispatch::IntegrationTest
       EnergyX::Providers::Result.new(mode: "simulated", status: status, route: "POST order", http_status: 201,
                                      reference: "JIN-1", detail: "Home evening 150 kWh", response: {})
     end
-    EnergyX::Providers::Jinius.stub(:order, recorder) do
+    with_adapter(EnergyX::Providers::Jinius, :order, recorder) do
       post "/phone/jinius/orders", params: { offer_id: offer_id, event_key: key }, as: :turbo_stream
     end
   end
