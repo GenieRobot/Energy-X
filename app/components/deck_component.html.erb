@@ -1,0 +1,23 @@
+<div class="deck" data-deck-target="bar" data-deck-slides="<%= slides_json %>" style="display:contents">
+  <div data-deck-target="switcher" style="display:none;flex:1;min-width:0;align-items:center;gap:14px">
+    <% SWITCHER.each do |group| %>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:11px;font-weight:700;letter-spacing:.8px;color:<%= group[:color] %>"><%= group[:name] %></span>
+        <% group[:buttons].each do |id, text| %>
+          <button type="button" data-action="deck#toggle" data-deck-id="<%= id %>" data-deck-target="free" aria-pressed="false" style="height:40px;padding:0 10px;border-radius:6px;border:1px solid #6A889E;background:transparent;color:#F4F8FA;font-weight:600;font-size:13px;cursor:pointer"><%= text %></button>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <button type="button" data-action="deck#prev" aria-label="Previous slide" style="width:44px;height:44px;border-radius:6px;border:1px solid #6A889E;background:transparent;color:#F4F8FA;font-size:18px;font-weight:700;cursor:pointer">‹</button>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:240px">
+    <div data-deck-target="label" style="font-size:13px;font-weight:600"><%= label %></div>
+    <div style="display:flex;gap:4px">
+      <% slides.each_with_index do |slide, i| %>
+        <button type="button" data-action="deck#goto" data-deck-index="<%= i %>" data-deck-target="dot" aria-label="Go to slide <%= i + 1 %>: <%= slide[:title] %>" style="width:20px;height:22px;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:<%= i.zero? ? "20px" : "8px" %>;height:8px;border-radius:4px;background:<%= i.zero? ? "#3FD0C9" : "#8FA9BB" %>"></span></button>
+      <% end %>
+    </div>
+  </div>
+  <button type="button" data-action="deck#next" aria-label="Next slide" style="width:44px;height:44px;border-radius:6px;border:0;background:#3FD0C9;color:#0B151D;font-size:18px;font-weight:700;cursor:pointer">›</button>
+  <%= button_to "Reset", "/run/reset", form: { style: "display:contents" }, style: "height:44px;padding:0 12px;border-radius:6px;border:1px solid #6A889E;background:transparent;color:#C6D3DC;cursor:pointer" %>
+</div>
