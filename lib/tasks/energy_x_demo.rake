@@ -30,7 +30,7 @@ class EnergyXDemoScript
   FIXTURE_PATH = Rails.root.join("test/fixtures/files/energy_x/snapshot.json")
 
   def self.forced_simulated!
-    %w[BOC JINIUS NOKIA CHAIN].each { |name| ENV["ENERGY_X_#{name}_MODE"] = "simulated" }
+    %w[BOC JINIUS NOKIA OPEN_METEO CHAIN].each { |name| ENV["ENERGY_X_#{name}_MODE"] = "simulated" }
   end
 
   # Runs every step in order, yielding number, label and checks; stops after
@@ -83,21 +83,18 @@ class EnergyXDemoScript
   def live
     used = beats_until(MAX_FUNDING_BEATS, BEAT_STEPS) { project.reload.status == "live" }
     run.reload
-    before = [Contribution.count, ProviderOperation.count, AuditRecord.count, project.reload.raised_cents]
-    refused = begin
-      EnergyX::Funding.contribute!(project: project, who: ELENI, kind: "you", amount_cents: PAYMENT_CENTS)
-      false
-    rescue EnergyX::Funding::Refused
-      true
-    end
-    after = [Contribution.count, ProviderOperation.count, AuditRecord.count, project.reload.raised_cents]
+    tokens = run.state["eleni_tokens"]
+    pay("after#{event_key}", take_over: true)
+    run.reload
+    project.reload
     [
       Check.new("live within #{MAX_FUNDING_BEATS} beats", true, used <= MAX_FUNDING_BEATS),
       Check.new("raised (cents)", 100_000_000, project.raised_cents),
       Check.new("Mint audit records", 1, AuditRecord.where(kind: "Mint").count),
       Check.new("units", 1, run.reload.state["units"]),
-      Check.new("payment after live refused", true, refused),
-      Check.new("refused payment changes nothing", before, after)
+      Check.new("payment after live: raised unchanged (cents)", 100_000_000, project.raised_cents),
+      Check.new("payment after live: Eleni tokens rise by", PAYMENT_CENTS / 100, run.state["eleni_tokens"] - tokens),
+      Check.new("payment after live: crowd shrinks by", PAYMENT_CENTS, 100_000_000 - project.contributions.where.not(kind: "you").sum(:amount_cents) - project.contributions.where(kind: "you").sum(:amount_cents) + PAYMENT_CENTS)
     ]
   end
 
@@ -180,15 +177,19 @@ class EnergyXDemoScript
 
   # Pays as the phone controller does: one provider operation per event key,
   # one contribution per completed operation.
-  def pay(key)
+  def pay(key, take_over: false)
     operation = EnergyX::Providers::Operation.run(provider: "boc", action: "payment", event_key: key, amount_cents: PAYMENT_CENTS) do
       EnergyX::Providers::Boc.pay(amount_cents: PAYMENT_CENTS, end_to_end_id: key, details: "Energy X #{project.code}")
     end
     return unless operation.status == "completed"
     return if Contribution.exists?(provider_operation_id: operation.id)
 
-    EnergyX::Funding.contribute!(project: project, who: ELENI, kind: "you", amount_cents: PAYMENT_CENTS,
-                                 provider_operation: operation)
+    if take_over
+      EnergyX::Funding.take_over!(project: project, who: ELENI, amount_cents: PAYMENT_CENTS, provider_operation: operation)
+    else
+      EnergyX::Funding.contribute!(project: project, who: ELENI, kind: "you", amount_cents: PAYMENT_CENTS,
+                                   provider_operation: operation)
+    end
     run.reload
   end
 

@@ -28,14 +28,10 @@ module Phone
       end
     end
 
-    # The last Jinius operation names the offer and its lot ("Home evening 150 kWh · lot-000002").
+    # Ελένη's newest lot for the offer, from her own pack orders.
     def lot_for(offer)
-      return unless jinius && jinius["status"] == "completed"
-
-      detail = jinius["detail"].to_s
-      return unless detail.start_with?("#{offer[:name]} ")
-
-      detail.split(" · ").last
+      mine = @snapshot.dig("packs", "mine") || []
+      mine.reverse.find { |order| order["offer_id"] == offer[:id] }&.dig("lot_ref")
     end
 
     def event_key_for(offer)

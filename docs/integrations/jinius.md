@@ -2,23 +2,28 @@
 
 ## Status
 
-The handoff documents contain no Jinius HTTP contract: no routes, authentication or payloads. The project owner holds the technical guide and credentials. T114 was to start from `docs/integrations/source/jinius-technical-guide.pdf` and writing the section below. The guide was not available to T114 and no credentials exist, so the contract table below is unfilled and only the simulated path is implemented. In `live` mode the adapter makes no call and returns a `failed` result with the error `Jinius live contract not documented: no technical guide supplied`; it never fakes success and invents no endpoints. Nothing may be implemented that the guide does not document.
+Live path implemented on 2026-11-29 (`ENERGY_X_JINIUS_MODE=live`). There is no public Swagger file; the contract below comes from live calls with our own client (marked **verified**) and from other hackathon teams' public notes on the same API (marked **other teams, not verified by us**). Evidence: [docs/validation/jinius-sandbox.md](../validation/jinius-sandbox.md).
 
-## Contract used by Energy X (T114 fills this in from the guide)
+**Not yet confirmed end to end.** The create needs our own legal entity's identifiers, which the API does not expose (see below). Until the owner sets them, live mode returns `failed` naming the missing variables and never falls back to simulated.
+
+## Contract used by Energy X
 
 | Item | Value |
 |---|---|
-| Base URL and environment | _from the guide_ |
-| Authentication (token route, grant, headers) | _from the guide_ |
-| Operation that represents a pack reservation (order, invoice or the nearest documented create operation) | _from the guide; state why it was chosen_ |
-| Request fields and how Energy X fills them (customer, pack name, kWh, reference, amount 0) | _from the guide_ |
-| Success and failure responses; the field used as reference | _from the guide_ |
-
-If the guide documents no operation that fits, T114 implements the simulated path only, leaves `ENERGY_X_JINIUS_MODE=simulated`, and reports that to the coordinator. The page then shows `SIMULATED` next to the Jinius response.
+| Base URL and environment | `https://api.integration.platform.cy` (Jinius integration environment; portal `https://b2b.integration.platform.cy`). Only this host is allowed. **Verified** |
+| Authentication | `POST /oauth/token`, form `grant_type=client_credentials`, `client_id`, `client_secret` → 200 `access_token` (Bearer, 300 s, no refresh token). Claims carry an internal `legalEntity` id only, no VAT/TIN/registration number. **Verified** |
+| Operation for a pack reservation | Energy X (issuer, the legal entity of our client) issues one e-invoice to the customer's legal entity: `POST /v3/invoices`, then reads it back with `GET /v3/invoices/{id}`. Chosen because it is the only documented create that links two parties and returns a document id; Jinius has no order or shop API reachable with our plan (`/v3/marketplace/*` → bare 403). Create validation and entity lookup **verified**; a successful create and the read back **not yet verified** (other teams' notes and saved responses show both) |
+| Parties | At least two of `issuerVatNumber`, `issuerTaxIdNumber`, `issuerCompanyRegistrationNumber`, and the same for `recipient…`; Jinius must know both entities. Unknown identifiers → 404 `{"StatusCode":"NotFound","Detail":"Could not find a legal entity with the provided taxation fields"}`; fewer than two → 400 `InvalidArgument`. **Verified**. Directory lookup `GET /v3/legalEntities?VatNumber=…&CompanyRegistrationNumber=…` → 200 `{"legalEntities":[{name,taxIdNumber,vatNumber,companyRegistrationNumber,businessUnits}]}`. **Verified**. Our own entity cannot be read through the API (`/v3/legalEntities/{id}`, `/me`, `/businessUnits` → 403): the identifiers come from the portal, Settings → company details |
+| Request fields and how Energy X fills them | `documentNumber` `EX-<event key>` (unique; the same number twice is a 409 per other teams), `currency` EUR, `issueDate` today and `dueDate` +30 days as `YYYY-MM-DDT00:00:00Z`, `description` (customer, pack, "energy is rated when used"), `orderReference` = event key, one `lineItems[]` entry {`code` offer id, `description` "<offer> <kWh> kWh energy pack (reservation, €0)", `quantity` 1, `unit` "Pieces", `price` 0, `taxPercentage` "NineteenPercent", `discount` 0, `lineTotal` 0, `taxAmount` 0}, totals `net`, `vatAmount`, `totalAmount`, `discount`, `initial` all 0. Field names from real Jinius responses (other teams' fixtures). **Whether Jinius accepts a €0 invoice is not verified**; the pack costs €0 at reservation in the demo. A PDF (`POST /v3/invoices/{id}/attachPdf`, multipart `file`) is required in the portal form; through the API it is optional per other teams (not verified) and Energy X attaches none |
+| Success and failure responses | `completed` only when the create answers 2xx with an `id` and `GET /v3/invoices/{id}` answers 200 with the same id; `reference` = the Jinius document `id`; `route` `POST /v3/invoices`; `http_status` that of the create; response keeps `id`, `documentNumber`, `status` (`WaitingApproval` for a fresh invoice per other teams), `totalAmount`. 4xx → `refused` with the status and the Jinius `StatusCode`. A 5xx or a timeout after the create was sent, or a create that cannot be read back → `unknown` (the id is kept when known). The create is never retried. Errors are `{"StatusCode","Detail"}`; amounts are unrounded floats |
+| Configuration | `ENERGY_X_JINIUS_MODE=live`, `JINIUS_BASE_URL`, `JINIUS_CLIENT_ID`, `JINIUS_CLIENT_SECRET`, and two of each: `JINIUS_ISSUER_VAT_NUMBER`, `JINIUS_ISSUER_TAX_ID_NUMBER`, `JINIUS_ISSUER_COMPANY_REGISTRATION_NUMBER`; `JINIUS_RECIPIENT_VAT_NUMBER`, `JINIUS_RECIPIENT_TAX_ID_NUMBER`, `JINIUS_RECIPIENT_COMPANY_REGISTRATION_NUMBER`. Missing → `failed` naming the variables |
+| Callbacks | Registered in the portal (Settings → Developer → Callback URLs); `https://energy-x.plai.cx/jinius/callbacks` stores every request. Events and payload unknown; nothing depends on them |
+| Other reads | `GET /v3/invoices/receivable`, `/v3/invoices/payable`, `/v3/creditNotes/received` (`?page=&pageSize=`) → 200 `{"documents":[],"pageResponse":{currentPage,totalPages,totalItems}}`. **Verified**. `bin/rails energy_x:jinius:status` lists our receivables live |
+| Later steps (other teams, not verified by us) | `POST /v3/invoices/{id}/approve`, `/reject`, `/markAsPaid`, `/payments` (1bank, mocked `Completed` in test), `/acceptPayment`, `/setAsPaid`, `/creditNotes`; `POST /v3/remittances` (multipart file; JSON → 415 **verified**), `GET /v3/remittances/{processingId}` |
 
 ## How the demo uses it
 
-`EnergyX::Providers::Jinius.order(offer:, customer:, reference:)` is called when Ελένη taps **Reserve**. Offers are in `config/energy_x/offers.json`. The phone and the pool column show the route, the HTTP status, the returned reference and the mode. Until the route is known the route label is `POST order`.
+`EnergyX::Providers::Jinius.order(offer:, customer:, reference:)` is called when Ελένη taps **Reserve**. Offers are in `config/energy_x/offers.json`. The phone and the pool column show the route, the HTTP status, the returned reference (in live mode the Jinius invoice id, which links the purchase to the reserved lot: the stored detail is `<offer> <kWh> kWh · <lot>`) and the mode. The simulated route label stays `POST order`.
 
 ## JCC
 

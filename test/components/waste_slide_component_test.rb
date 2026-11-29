@@ -45,4 +45,28 @@ class WasteSlideComponentTest < ViewComponent::TestCase
     assert_selector "path[fill='#E0603F']"
     assert_selector "path[d='M0 56.0H404'][stroke-dasharray='5 4']"
   end
+
+  def weather_api(overrides = {})
+    { "mode" => "live", "status" => "completed", "reading" => { "temperature_c" => 24, "cloud_pct" => 10, "irradiance_wm2" => 612, "is_day" => 1, "observed_at" => "2026-11-29T12:00:00Z" } }.merge(overrides)
+  end
+
+  test "weather line shows the real reading with attribution and mode" do
+    snap = snapshot
+    snap["api"]["open_meteo"] = weather_api
+    render_inline(WasteSlideComponent.new(snapshot: snap))
+
+    assert_selector "#waste-live #waste-weather", text: "Nicosia now · 612 W/m² solar irradiance · 24 °C · 10 % cloud · LIVE · Weather data by Open-Meteo.com"
+    assert_text "Real weather, not the model"
+  end
+
+  test "weather line says unavailable without a reading or after a failure" do
+    render_inline(WasteSlideComponent.new(snapshot: snapshot))
+    assert_selector "#waste-weather", text: "Nicosia now · weather unavailable"
+
+    snap = snapshot
+    snap["api"]["open_meteo"] = weather_api("status" => "failed", "reading" => nil)
+    render_inline(WasteSlideComponent.new(snapshot: snap))
+    assert_selector "#waste-weather", text: "Nicosia now · weather unavailable"
+    assert_no_text "Open-Meteo.com"
+  end
 end

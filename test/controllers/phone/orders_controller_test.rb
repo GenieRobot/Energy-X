@@ -49,6 +49,20 @@ class Phone::OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, PackOrder.where(kind: "you").count
   end
 
+  test "every reserved offer is listed with its lot and reserving again adds energy" do
+    order(offer_id: "pkg-home-150kwh", key: "o1")
+    order(offer_id: "pkg-home-300kwh", key: "o2")
+    order(offer_id: "pkg-home-150kwh", key: "o3")
+    mine = EnergyX::ReadModel.call.dig("packs", "mine")
+    assert_equal %w[pkg-home-150kwh pkg-home-300kwh pkg-home-150kwh], mine.map { |m| m["offer_id"] }
+    assert_equal 3, PackOrder.where(kind: "you").count
+    assert_equal 600_000, Run.find_by!(slug: "demo").state["ert"]
+    texts = css_select("#phone-jinius-offers").text
+    assert_includes texts, "Reserved · #{mine[2]['lot_ref']}"
+    assert_includes texts, "Reserved · #{mine[1]['lot_ref']}"
+    refute_includes texts, "Reserved · #{mine[0]['lot_ref']}"
+  end
+
   test "failed order reserves nothing" do
     order(status: "failed")
     assert_equal 0, PackOrder.count

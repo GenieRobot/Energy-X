@@ -1,7 +1,8 @@
-<% screen = Nokogiri::HTML5.fragment(render(Phone::BocScreenComponent.new(snapshot: @snapshot, event_key: @event_key))) %>
+<% screen = Nokogiri::HTML5.fragment(render(Phone::BocScreenComponent.new(snapshot: @snapshot, event_key: @event_key, declined: @declined))) %>
 <%= turbo_stream.replace "phone-boc-result", screen.at_css("#phone-boc-result").to_html.html_safe, method: :morph %>
 <%= turbo_stream.replace "phone-boc-progress", screen.at_css("#phone-boc-progress").to_html.html_safe, method: :morph %>
 <%= turbo_stream.replace_all ".phone-boc-form", screen.at_css(".phone-boc-form").to_html.html_safe, method: :morph %>
-<%= turbo_stream.replace "phone-log", render(Phone::LogComponent.new(**@log)), method: :morph %>
+<%= turbo_stream.replace "phone-log", render(Phone::LogComponent.new(**@log.except(:declined))), method: :morph %>
 <%= turbo_stream.replace "project-page", render(ProjectPageComponent.new(snapshot: @snapshot)), method: :morph %>
 <%= turbo_stream.replace "status-line", render(StatusLineComponent.new(snapshot: @snapshot)), method: :morph %>
+<%= turbo_stream.replace "pool", render(PoolComponent.new(snapshot: @snapshot)), method: :morph %>
