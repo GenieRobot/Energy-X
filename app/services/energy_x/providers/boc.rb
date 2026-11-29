@@ -4,19 +4,21 @@ require "securerandom"
 
 module EnergyX
   module Providers
-    # Bank of Cyprus PSD2 sandbox: one payment per call (docs/integrations/boc.md).
-    # Live: client token -> sign helper -> create -> authorize -> status.
+    # Bank of Cyprus PSD2 sandbox payment, flow as verified in docs/validation/boc-sandbox.md:
+    # client token -> sign helper -> initiate -> bank approval in a browser (BocConsent) -> execute.
     module Boc
-      ROUTE = "POST /v1/payments".freeze
+      SIMULATED_ROUTE = "POST /v1/payments".freeze
+      INITIATE_ROUTE = "POST /v1/payments/initiate".freeze
+      EXECUTE_ROUTE = "POST /v1/payments/{id}/execute".freeze
       HOSTS = %w[sandbox-apis.bankofcyprus.com].freeze
       SANDBOX_PREFIX = "https://sandbox-apis.bankofcyprus.com/df-boc-org-sb/sb/".freeze
       REQUIRED = %w[BOC_BASE_URL BOC_SIGN_URL BOC_CLIENT_ID BOC_CLIENT_SECRET BOC_TPP_ID
-                    BOC_SUBSCRIPTION_ID BOC_DEBTOR_ACCOUNT BOC_CREDITOR_ACCOUNT BOC_AUTH_CODE].freeze
-      # Sandbox accepts any originUserId, but it must stay the same for all calls of one subscription.
-      ORIGIN_USER_ID = "energy-x".freeze
+                    BOC_DEBTOR_ACCOUNT BOC_CREDITOR_ACCOUNT].freeze
+      REDIRECT_URI = "https://localhost/".freeze
+      CREDITOR_BANK = "BCYPCY2N".freeze
       CURRENCY = "EUR".freeze
       END_TO_END_MAX = 35
-      STATUS_RETRY_WAITS = [ 0.5, 1.0 ].freeze
+      AWAITING_APPROVAL = "bank approval outstanding: run energy_x:boc:prepare and confirm before the pitch".freeze
 
       # A JSON number with exactly two decimals, built from integer cents.
       class Amount
@@ -31,14 +33,18 @@ module EnergyX
         def to_json(*) = text
       end
 
-      # Raised inside the flow to stop it with a finished Result.
-      class Stop < StandardError
-        attr_reader :result
+      # A step that ended the flow; carries the HTTP status when there was one.
+      class StepError < StandardError
+        attr_reader :http_status, :step
 
-        def initialize(result)
-          @result = result
-          super(result.status)
+        def initialize(step, http_status)
+          @step = step
+          @http_status = http_status
+          super("#{step} HTTP #{http_status}")
         end
+
+        # Only the bank's answer to the payment itself is a refusal; token or sign problems are failures.
+        def refused? = step == "initiate" && http_status.to_i.between?(400, 499)
       end
 
       module_function
@@ -47,180 +53,159 @@ module EnergyX
         Config.mode(:boc) == :live && REQUIRED.all? { |name| ENV[name].present? }
       end
 
-      def pay(amount_cents:, end_to_end_id:, details:, http: nil, wait: ->(seconds) { sleep(seconds) })
-        return Simulated.result(provider: "boc", route: ROUTE, amount_cents: amount_cents) unless live?
+      def pay(amount_cents:, end_to_end_id:, details:, http: nil)
+        return Simulated.result(provider: "boc", route: SIMULATED_ROUTE, amount_cents: amount_cents) unless live?
 
         started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-        http ||= Http.new(allowed_hosts: HOSTS)
-        result = begin
-          Flow.new(http, wait, amount_cents).run(end_to_end_id.to_s.first(END_TO_END_MAX), details.to_s)
-        rescue Stop => e
-          e.result
-        end
+        client = Client.new(http)
+        prepared = BocConsent.claim(amount_cents: amount_cents)
+        result = prepared ? execute(client, prepared, amount_cents) : initiate(client, amount_cents, end_to_end_id, details)
         result.latency_ms = ((Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000).round
         Rails.logger.info("[provider] boc action=pay status=#{result.status} latency_ms=#{result.latency_ms}")
         result
       end
 
-      # One payment attempt. Holds the token only in memory; no value leaves it except the result.
-      class Flow
-        def initialize(http, wait, amount_cents)
-          @http = http
-          @wait = wait
-          @amount_cents = amount_cents
-          @amount = Amount.new(amount_cents)
-          @base = url("BOC_BASE_URL")
+      def execute(client, prepared, amount_cents)
+        payment_id = prepared.fetch("payment_id")
+        status, body = client.execute(payment_id, prepared.fetch("user_token"))
+        code = body["code"] || body.dig("status", "code") || body.dig("payment", "status", "code")
+        ref = body["refNumber"] || body.dig("status", "refNumber") || body.dig("payment", "status", "refNumber")
+        outcome = if status.between?(200, 299) && code == "CPLT" && ref.present? then "completed"
+        elsif status.between?(400, 499) then "refused"
+        else "unknown"
+        end
+        live_result(outcome, EXECUTE_ROUTE, amount_cents, http_status: status, reference: outcome == "completed" ? ref : payment_id,
+                    error: outcome == "completed" ? nil : "execute HTTP #{status} #{code}".strip,
+                    response: { "status_code" => code, "payment_id" => payment_id, "ref_number" => ref }.compact)
+      rescue Http::Error => e
+        live_result("unknown", EXECUTE_ROUTE, amount_cents, reference: payment_id, error: "execute #{e.message}",
+                    response: { "payment_id" => payment_id })
+      end
+
+      def initiate(client, amount_cents, end_to_end_id, details)
+        payment_id, status = client.initiate(amount_cents: amount_cents, end_to_end_id: end_to_end_id, details: details)
+        live_result("pending", INITIATE_ROUTE, amount_cents, http_status: status, reference: payment_id,
+                    detail: AWAITING_APPROVAL, response: { "status_code" => status, "payment_id" => payment_id })
+      rescue StepError => e
+        live_result(e.refused? ? "refused" : "failed", INITIATE_ROUTE, amount_cents,
+                    http_status: e.http_status, error: e.message, response: { "status_code" => e.http_status }.compact)
+      rescue Http::SentError => e
+        live_result("unknown", INITIATE_ROUTE, amount_cents, error: "initiate #{e.message}", response: {})
+      rescue Http::Error => e
+        live_result("failed", INITIATE_ROUTE, amount_cents, error: e.message, response: {})
+      end
+
+      def live_result(status, route, amount_cents, response:, http_status: nil, reference: nil, error: nil, detail: nil)
+        Result.new(mode: "live", status: status, route: route, http_status: http_status, reference: reference,
+                   amount_cents: amount_cents, error: error, detail: detail, response: response)
+      end
+
+      def consent_url(payment_id)
+        query = URI.encode_www_form("response_type" => "code", "redirect_uri" => REDIRECT_URI,
+                                    "scope" => "UserOAuth2Security", "client_id" => Config.fetch("BOC_CLIENT_ID"),
+                                    "paymentid" => payment_id)
+        "#{Client.base_url}/oauth2/authorize?#{query}"
+      end
+
+      # HTTP calls of the flow. Tokens stay in memory or in BocConsent's file; nothing is logged.
+      class Client
+        def self.base_url = sandbox_url("BOC_BASE_URL")
+
+        def self.sandbox_url(name)
+          value = Config.fetch(name).chomp("/")
+          raise ArgumentError, "#{name} is not the sandbox" unless value.start_with?(SANDBOX_PREFIX)
+
+          value
         end
 
-        def run(end_to_end_id, details)
-          token = fetch_token
-          signed = sign(end_to_end_id, details)
-          payment_id, transaction_time = create(token, signed)
-          authorize(token, payment_id, transaction_time)
-          confirm(token, payment_id)
+        def initialize(http = nil)
+          @http = http || Http.new(allowed_hosts: HOSTS)
+          @base = self.class.base_url
+        end
+
+        # Signs and initiates; returns [payment_id, http_status]. Raises StepError on a refusal.
+        def initiate(amount_cents:, end_to_end_id:, details:)
+          token = client_token
+          signed = sign(amount_cents, end_to_end_id.to_s.first(END_TO_END_MAX), details.to_s)
+          now = Time.now.to_i.to_s
+          status, _headers, body = @http.request(
+            :post, "#{@base}/v1/payments/initiate",
+            headers: { "Authorization" => "Bearer #{token}", "Content-Type" => "application/json",
+                       "journeyId" => SecureRandom.uuid, "timeStamp" => now, "loginTimeStamp" => now,
+                       "customerDevice" => SecureRandom.uuid, "customerIp" => "1.1.1.1",
+                       "customerSessionId" => SecureRandom.uuid },
+            body: JSON.generate(signed)
+          )
+          payment_id = parse(body).dig("payment", "paymentId").presence if status.between?(200, 299)
+          raise StepError.new("initiate", status) unless payment_id
+
+          [ payment_id, status ]
+        end
+
+        # Exchanges the consent code; returns [access_token, expires_in seconds].
+        def user_token(code)
+          body = token_request("authorization_code", "UserOAuth2Security", "code" => code, "redirect_uri" => REDIRECT_URI)
+          [ body["access_token"], body["expires_in"].to_i ]
+        end
+
+        # Returns [http_status, parsed body]. Raises Http::SentError when the answer never came.
+        def execute(payment_id, user_token)
+          status, _headers, body = @http.request(
+            :post, "#{@base}/v1/payments/#{payment_id}/execute",
+            headers: { "Authorization" => "Bearer #{user_token}", "Content-Type" => "application/json",
+                       "journeyId" => SecureRandom.uuid, "timeStamp" => Time.now.to_i.to_s }
+          )
+          [ status, parse(body) ]
         end
 
         private
 
-        def fetch_token
-          status, _headers, body = before_create("token") do
-            @http.request(:post, "#{@base}/oauth2/token",
-                          headers: { "Content-Type" => "application/x-www-form-urlencoded" },
-                          body: { "grant_type" => "client_credentials", "client_id" => env("BOC_CLIENT_ID"),
-                                  "client_secret" => env("BOC_CLIENT_SECRET"), "scope" => "TPPOAuth2Security" })
-          end
-          token = parse(body)["access_token"] if status == 200
-          stop("failed", http_status: status, error: "token HTTP #{status}") if token.blank?
-          token
+        def client_token
+          token_request("client_credentials", "TPPOAuth2Security")["access_token"]
         end
 
-        def sign(end_to_end_id, details)
+        def token_request(grant, scope, extra = {})
+          status, _headers, body = before_payment("token") do
+            @http.request(
+            :post, "#{@base}/oauth2/token",
+            headers: { "Content-Type" => "application/x-www-form-urlencoded" },
+            body: { "grant_type" => grant, "client_id" => Config.fetch("BOC_CLIENT_ID"),
+                    "client_secret" => Config.fetch("BOC_CLIENT_SECRET"), "scope" => scope }.merge(extra)
+          )
+          end
+          parsed = parse(body) if status == 200
+          raise StepError.new("token", status) if parsed.nil? || parsed["access_token"].blank?
+
+          parsed
+        end
+
+        def sign(amount_cents, end_to_end_id, details)
           payload = {
-            "debtor" => { "bankId" => "", "accountId" => env("BOC_DEBTOR_ACCOUNT") },
-            "creditor" => { "bankId" => "", "accountId" => env("BOC_CREDITOR_ACCOUNT") },
-            "transactionAmount" => { "amount" => @amount, "currency" => CURRENCY, "currencyRate" => "" },
-            "endToEndId" => end_to_end_id, "paymentDetails" => details, "terminalId" => "", "branch" => "",
-            "executionDate" => "", "valueDate" => ""
+            "debtor" => { "bankId" => "", "accountId" => Config.fetch("BOC_DEBTOR_ACCOUNT") },
+            "creditor" => { "bankId" => CREDITOR_BANK, "accountId" => Config.fetch("BOC_CREDITOR_ACCOUNT") },
+            "transactionAmount" => { "amount" => Amount.new(amount_cents), "currency" => CURRENCY },
+            "endToEndId" => end_to_end_id, "paymentDetails" => details
           }
-          status, _headers, body = before_create("sign") do
-            @http.request(:post, url("BOC_SIGN_URL"),
-                          headers: { "Content-Type" => "application/json", "x-ibm-client-id" => env("BOC_CLIENT_ID"),
-                                     "tppId" => env("BOC_TPP_ID"), "env" => "Sandbox" },
-                          body: JSON.generate(payload))
+          status, _headers, body = before_payment("sign") do
+            @http.request(
+            :post, self.class.sandbox_url("BOC_SIGN_URL"),
+            headers: { "Content-Type" => "application/json", "tppId" => Config.fetch("BOC_TPP_ID") },
+            body: JSON.generate(payload)
+          )
           end
           signed = parse(body) if status == 200
           unless signed.is_a?(Hash) && signed["payload"].present? && signed["signatures"].is_a?(Array)
-            stop("failed", http_status: status, error: "sign HTTP #{status}")
+            raise StepError.new("sign", status)
           end
+
           signed.slice("payload", "signatures")
         end
 
-        def create(token, signed)
-          status, _headers, body = after_create(nil) do
-            @http.request(:post, psd2("/v1/payments"), headers: psd2_headers(token, lang: true), body: signed)
-          end
-          @create_status = status
-          stop(status.between?(400, 499) ? "refused" : "unknown", error: "create HTTP #{status}") unless status.between?(200, 299)
-
-          payment = parse(body)["payment"] || {}
-          payment_id = payment["paymentId"].presence
-          stop("unknown", error: "create answered without payment id") unless payment_id
-
-          [ payment_id, payment["transactionTime"].to_s ]
-        end
-
-        def authorize(token, payment_id, transaction_time)
-          status, = after_create(payment_id) do
-            @http.request(:post, psd2("/v1/payments/#{payment_id}/authorize"), headers: psd2_headers(token),
-                          body: { "transactionTime" => transaction_time, "authCode" => env("BOC_AUTH_CODE") })
-          end
-          return if status.between?(200, 299)
-
-          stop(status.between?(400, 499) ? "refused" : "unknown", reference: payment_id, error: "authorize HTTP #{status}")
-        end
-
-        def confirm(token, payment_id)
-          body = status_body(token, payment_id)
-          code = body.dig("status", "code") || body["code"]
-          amount = body["transactionAmount"] || {}
-          matches = body["paymentId"] == payment_id && amount["currency"] == CURRENCY && cents(amount["amount"]) == @amount_cents
-
-          return finish("completed", payment_id, code) if code == "CPLT" && matches
-          return finish("pending", payment_id, code) if code == "PNDG"
-
-          finish("unknown", payment_id, code, error: matches ? "status #{code.inspect}" : "status does not match the payment")
-        end
-
-        def status_body(token, payment_id)
-          attempts = 0
-          loop do
-            begin
-              status, _headers, body = @http.request(:get, psd2("/v1/payments/#{payment_id}/status"), headers: psd2_headers(token))
-              return parse(body) if status == 200
-
-              error = "status HTTP #{status}"
-            rescue Http::Error => e
-              error = "status #{e.message}"
-            end
-            stop("unknown", reference: payment_id, error: error) if attempts >= STATUS_RETRY_WAITS.size
-            @wait.call(STATUS_RETRY_WAITS[attempts])
-            attempts += 1
-          end
-        end
-
-        def finish(status, payment_id, code, error: nil)
-          result(status, reference: payment_id, error: error,
-                         response: { "status_code" => code, "payment_id" => payment_id })
-        end
-
-        # Before the create nothing can have been paid: any transport error is a failure.
-        def before_create(step)
-          yield
-        rescue Http::Error => e
-          stop("failed", error: "#{step} #{e.message}")
-        end
-
-        # From the create on, an answer that never arrived leaves the payment unknown; nothing is retried.
-        def after_create(payment_id)
+        # No payment exists yet: a lost answer is a plain failure, not an unknown payment.
+        def before_payment(step)
           yield
         rescue Http::SentError => e
-          stop("unknown", reference: payment_id, error: "#{payment_id ? 'authorize' : 'create'} #{e.message}")
-        rescue Http::Error => e
-          stop(payment_id ? "unknown" : "failed", reference: payment_id, error: e.message)
-        end
-
-        def stop(status, http_status: nil, reference: nil, error: nil)
-          raise Stop, result(status, http_status: http_status, reference: reference, error: error,
-                                     response: { "status_code" => http_status || @create_status, "payment_id" => reference }.compact)
-        end
-
-        def result(status, response:, http_status: nil, reference: nil, error: nil)
-          Result.new(mode: "live", status: status, route: ROUTE, http_status: http_status || @create_status,
-                     reference: reference, amount_cents: @amount_cents, error: error, response: response)
-        end
-
-        def psd2_headers(token, lang: false)
-          headers = {
-            "Authorization" => "Bearer #{token}", "Content-Type" => "application/json",
-            "subscriptionId" => env("BOC_SUBSCRIPTION_ID"), "originUserId" => ORIGIN_USER_ID,
-            "tppId" => env("BOC_TPP_ID"), "journeyId" => SecureRandom.uuid, "timeStamp" => Time.now.to_i.to_s
-          }
-          lang ? headers.merge("lang" => "en") : headers
-        end
-
-        # The collection passes the registered client credentials as query on every PSD2 resource call.
-        def psd2(path)
-          query = URI.encode_www_form("client_id" => env("BOC_CLIENT_ID"), "client_secret" => env("BOC_CLIENT_SECRET"))
-          "#{@base}#{path}?#{query}"
-        end
-
-        def cents(value)
-          return nil if value.nil?
-
-          scaled = BigDecimal(value.to_s) * 100
-          scaled.frac.zero? ? scaled.to_i : nil
-        rescue ArgumentError
-          nil
+          raise Http::Error, "#{step} #{e.message}"
         end
 
         def parse(body)
@@ -229,15 +214,6 @@ module EnergyX
         rescue JSON::ParserError
           {}
         end
-
-        def url(name)
-          value = env(name).chomp("/")
-          raise ArgumentError, "#{name} is not the sandbox" unless value.start_with?(SANDBOX_PREFIX)
-
-          value
-        end
-
-        def env(name) = Config.fetch(name)
       end
     end
   end

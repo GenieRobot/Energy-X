@@ -2,6 +2,7 @@ require "test_helper"
 
 class EnergyX::Providers::BocTest < ActiveSupport::TestCase
   Boc = EnergyX::Providers::Boc
+  BocConsent = EnergyX::Providers::BocConsent
   FakeResponse = Struct.new(:code, :body, :to_hash)
 
   ENV_VALUES = {
@@ -11,10 +12,8 @@ class EnergyX::Providers::BocTest < ActiveSupport::TestCase
     "BOC_CLIENT_ID" => "demo-client-id",
     "BOC_CLIENT_SECRET" => "demo-client-secret",
     "BOC_TPP_ID" => "demo-tpp",
-    "BOC_SUBSCRIPTION_ID" => "DEMO-SUB-1",
     "BOC_DEBTOR_ACCOUNT" => "DEMO-DEBTOR",
-    "BOC_CREDITOR_ACCOUNT" => "DEMO-CREDITOR",
-    "BOC_AUTH_CODE" => "000000"
+    "BOC_CREDITOR_ACCOUNT" => "DEMO-CREDITOR"
   }.freeze
 
   # Scripted connection: answers requests in order, records what was sent.
@@ -27,11 +26,12 @@ class EnergyX::Providers::BocTest < ActiveSupport::TestCase
       @connections = 0
     end
 
-    def factory
-      lambda do |_host, _port, _ssl|
+    def http
+      factory = lambda do |_host, _port, _ssl|
         @connections += 1
         Connection.new(self)
       end
+      EnergyX::Providers::Http.new(allowed_hosts: Boc::HOSTS, connection_factory: factory)
     end
 
     def answer(req)
@@ -42,6 +42,8 @@ class EnergyX::Providers::BocTest < ActiveSupport::TestCase
       status, body = step
       FakeResponse.new(status.to_s, body, {})
     end
+
+    def paths = sent.map { |req| "#{req.method} #{URI(req.path).path}" }
   end
 
   class Connection
@@ -52,11 +54,20 @@ class EnergyX::Providers::BocTest < ActiveSupport::TestCase
     def request(req) = @script.answer(req)
   end
 
+  setup do
+    @dir = Dir.mktmpdir
+    BocConsent.path = File.join(@dir, "boc_prepared.json")
+  end
+
+  teardown do
+    BocConsent.path = nil
+    FileUtils.remove_entry(@dir)
+  end
+
   def fixture(name) = file_fixture("energy_x/boc/#{name}.json").read
 
-  def happy_steps(status: fixture("status"))
-    [ [ 200, fixture("token") ], [ 200, fixture("sign") ], [ 201, fixture("create") ],
-     [ 200, fixture("authorize") ], [ 200, status ] ]
+  def initiate_steps
+    [ [ 200, fixture("token") ], [ 200, fixture("sign") ], [ 200, fixture("initiate") ] ]
   end
 
   def with_env(values = ENV_VALUES)
@@ -67,26 +78,22 @@ class EnergyX::Providers::BocTest < ActiveSupport::TestCase
     saved.each { |key, value| value.nil? ? ENV.delete(key) : ENV[key] = value }
   end
 
-  def pay_live(script, amount_cents: 25_000)
-    http = EnergyX::Providers::Http.new(allowed_hosts: Boc::HOSTS, connection_factory: script.factory)
-    with_env do
-      Boc.pay(amount_cents: amount_cents, end_to_end_id: "evt-0001", details: "Energy X EX-01-B",
-              http: http, wait: ->(_seconds) { })
-    end
+  def prepare_file(amount_cents: 25_000, expires_at: 1.hour.from_now)
+    File.write(BocConsent.path, JSON.generate("payment_id" => "DEMO-PAY-000001", "amount_cents" => amount_cents,
+                                              "prepared_at" => Time.current.iso8601, "user_token" => "DEMO-USER-TOKEN",
+                                              "expires_at" => expires_at.iso8601))
   end
 
-  def status_with(**changes)
-    body = JSON.parse(fixture("status"))
-    body["status"]["code"] = changes[:code] if changes[:code]
-    body["transactionAmount"]["amount"] = changes[:amount] if changes[:amount]
-    JSON.generate(body)
+  def pay_live(script, amount_cents: 25_000)
+    with_env do
+      Boc.pay(amount_cents: amount_cents, end_to_end_id: "evt-0001", details: "Energy X EX-01-B", http: script.http)
+    end
   end
 
   test "simulated mode returns a completed result and makes no connection" do
     script = Script.new([])
-    http = EnergyX::Providers::Http.new(allowed_hosts: Boc::HOSTS, connection_factory: script.factory)
     with_env("ENERGY_X_BOC_MODE" => nil) do
-      result = Boc.pay(amount_cents: 25_000, end_to_end_id: "evt-0001", details: "Energy X EX-01-B", http: http)
+      result = Boc.pay(amount_cents: 25_000, end_to_end_id: "evt-0001", details: "Energy X EX-01-B", http: script.http)
       assert_equal "simulated", result.mode
       assert_equal "completed", result.status
       assert_equal "POST /v1/payments", result.route
@@ -96,104 +103,113 @@ class EnergyX::Providers::BocTest < ActiveSupport::TestCase
     assert_equal 0, script.connections
   end
 
-  test "live mode sends token, sign, create, authorize and status in order" do
-    script = Script.new(happy_steps)
+  test "a missing variable falls back to simulated" do
+    with_env(ENV_VALUES.merge("BOC_TPP_ID" => nil)) do
+      assert_equal "simulated", Boc.pay(amount_cents: 100, end_to_end_id: "e", details: "d", http: Script.new([]).http).mode
+    end
+  end
+
+  test "an approved prepared payment is executed with the user token and the file is removed" do
+    prepare_file
+    script = Script.new([ [ 200, fixture("execute") ] ])
     result = pay_live(script)
 
-    paths = script.sent.map { |req| "#{req.method} #{URI(req.path).path}" }
-    assert_equal [
-      "POST /df-boc-org-sb/sb/psd2/oauth2/token",
-      "POST /df-boc-org-sb/sb/jwssignverifyapi/sign",
-      "POST /df-boc-org-sb/sb/psd2/v1/payments",
-      "POST /df-boc-org-sb/sb/psd2/v1/payments/DEMO-PAY-000001/authorize",
-      "GET /df-boc-org-sb/sb/psd2/v1/payments/DEMO-PAY-000001/status"
-    ], paths
+    assert_equal [ "POST /df-boc-org-sb/sb/psd2/v1/payments/DEMO-PAY-000001/execute" ], script.paths
+    assert_equal "Bearer DEMO-USER-TOKEN", script.sent.first["authorization"]
+    assert_equal "live", result.mode
+    assert_equal "completed", result.status
+    assert_equal "POST /v1/payments/{id}/execute", result.route
+    assert_equal 200, result.http_status
+    assert_equal "DEMO-REF-000001", result.reference
+    assert_equal 25_000, result.amount_cents
+    assert_equal({ "status_code" => "CPLT", "payment_id" => "DEMO-PAY-000001", "ref_number" => "DEMO-REF-000001" }, result.response)
+    assert_not File.exist?(BocConsent.path)
+  end
 
-    token, sign, create, authorize, status = script.sent
+  test "execute timeout is unknown with the payment id, not retried, and the payment is not executed again" do
+    prepare_file
+    script = Script.new([ Net::ReadTimeout.new ])
+    result = pay_live(script)
+    assert_equal "unknown", result.status
+    assert_equal "DEMO-PAY-000001", result.reference
+    assert_equal 1, script.sent.size
+    assert_not File.exist?(BocConsent.path)
+
+    again = Script.new(initiate_steps)
+    assert_equal "pending", pay_live(again).status
+    assert_not_includes again.paths.join, "execute"
+  end
+
+  test "execute answering 400 is refused" do
+    prepare_file
+    result = pay_live(Script.new([ [ 400, '{"code":"400"}' ] ]))
+    assert_equal "refused", result.status
+    assert_equal 400, result.http_status
+  end
+
+  test "without a prepared payment it signs and initiates and reports pending" do
+    script = Script.new(initiate_steps)
+    result = pay_live(script)
+
+    assert_equal [ "POST /df-boc-org-sb/sb/psd2/oauth2/token", "POST /df-boc-org-sb/sb/jwssignverifyapi/sign",
+                   "POST /df-boc-org-sb/sb/psd2/v1/payments/initiate" ], script.paths
+    token, sign, initiate = script.sent
     assert_equal "client_credentials", URI.decode_www_form(token.body).to_h["grant_type"]
     assert_includes sign.body, '"amount":250.00'
     signed = JSON.parse(sign.body)
-    assert_equal({ "bankId" => "", "accountId" => "DEMO-DEBTOR" }, signed["debtor"])
-    assert_equal({ "bankId" => "", "accountId" => "DEMO-CREDITOR" }, signed["creditor"])
-    assert_equal "EUR", signed["transactionAmount"]["currency"]
+    assert_equal "DEMO-DEBTOR", signed["debtor"]["accountId"]
+    assert_equal({ "bankId" => "BCYPCY2N", "accountId" => "DEMO-CREDITOR" }, signed["creditor"])
     assert_equal "evt-0001", signed["endToEndId"]
     assert_equal "Energy X EX-01-B", signed["paymentDetails"]
     assert_equal "demo-tpp", sign["tppId"]
-    assert_equal JSON.parse(fixture("sign")), JSON.parse(create.body)
-    assert_equal({ "transactionTime" => "1764316800123", "authCode" => "000000" }, JSON.parse(authorize.body))
-    [ create, authorize, status ].each do |req|
-      assert_equal "Bearer DEMO-ACCESS-TOKEN", req["authorization"]
-      assert_equal "DEMO-SUB-1", req["subscriptionId"]
+    assert_equal JSON.parse(fixture("sign")), JSON.parse(initiate.body)
+    assert_equal "Bearer DEMO-ACCESS-TOKEN", initiate["authorization"]
+    %w[journeyId timeStamp loginTimeStamp customerDevice customerIp customerSessionId].each do |name|
+      assert initiate[name].present?, name
     end
 
-    assert_equal "live", result.mode
-    assert_equal "completed", result.status
-    assert_equal "POST /v1/payments", result.route
-    assert_equal 201, result.http_status
-    assert_equal "DEMO-PAY-000001", result.reference
-    assert_equal 25_000, result.amount_cents
-    assert_equal({ "status_code" => "CPLT", "payment_id" => "DEMO-PAY-000001" }, result.response)
-  end
-
-  test "PNDG in the status is pending" do
-    result = pay_live(Script.new(happy_steps(status: status_with(code: "PNDG"))))
     assert_equal "pending", result.status
+    assert_equal "POST /v1/payments/initiate", result.route
     assert_equal "DEMO-PAY-000001", result.reference
+    assert_includes result.detail, "bank approval outstanding"
   end
 
-  test "create answering 400 is refused with the status code and nothing more is sent" do
-    script = Script.new([ [ 200, fixture("token") ], [ 200, fixture("sign") ], [ 400, '{"error":"bad request"}' ] ])
-    result = pay_live(script)
-    assert_equal "refused", result.status
-    assert_equal 400, result.http_status
-    assert_equal "POST /v1/payments", result.route
-    assert_equal 3, script.sent.size
+  test "a prepared payment for another amount is not executed" do
+    prepare_file(amount_cents: 5_000)
+    script = Script.new(initiate_steps)
+    assert_equal "pending", pay_live(script).status
+    assert_not_includes script.paths.join, "execute"
+    assert File.exist?(BocConsent.path)
   end
 
-  test "timeout on authorize is unknown and not retried" do
-    steps = happy_steps.first(3) + [ Net::ReadTimeout.new ]
-    script = Script.new(steps)
-    result = pay_live(script)
-    assert_equal "unknown", result.status
-    assert_equal "DEMO-PAY-000001", result.reference
-    assert_equal 4, script.sent.size
+  test "an expired user token is not used" do
+    prepare_file(expires_at: 1.minute.ago)
+    script = Script.new(initiate_steps)
+    assert_equal "pending", pay_live(script).status
+    assert_not_includes script.paths.join, "execute"
   end
 
-  test "timeout on create is unknown through Operation and create is sent once" do
-    script = Script.new(happy_steps.first(2) + [ Net::ReadTimeout.new ])
-    row = EnergyX::Providers::Operation.run(provider: "boc", action: "pay", event_key: "evt-0001", amount_cents: 25_000) do
-      pay_live(script)
-    end
-    assert_equal "unknown", row.status
-    assert_equal "POST /v1/payments", row.route
-    assert_equal 3, script.sent.size
+  test "initiate answering 400 is refused; a token failure is failed" do
+    refused = pay_live(Script.new(initiate_steps.first(2) + [ [ 400, "{}" ] ]))
+    assert_equal "refused", refused.status
+    assert_equal 400, refused.http_status
+    assert_equal "failed", pay_live(Script.new([ [ 401, "{}" ] ])).status
+    assert_equal "failed", pay_live(Script.new([ Net::ReadTimeout.new ])).status
   end
 
-  test "amount mismatch in the status is unknown" do
-    result = pay_live(Script.new(happy_steps(status: status_with(amount: 25.0))))
-    assert_equal "unknown", result.status
-    assert_equal "DEMO-PAY-000001", result.reference
-  end
-
-  test "status GET is retried at most twice" do
-    steps = happy_steps.first(4) + [ [ 503, "" ], Net::ReadTimeout.new, [ 200, fixture("status") ] ]
-    assert_equal "completed", pay_live(Script.new(steps)).status
-
-    steps = happy_steps.first(4) + [ [ 503, "" ], [ 503, "" ], [ 503, "" ] ]
-    script = Script.new(steps)
-    assert_equal "unknown", pay_live(script).status
-    assert_equal 7, script.sent.size
+  test "initiate timeout is unknown" do
+    assert_equal "unknown", pay_live(Script.new(initiate_steps.first(2) + [ Net::ReadTimeout.new ])).status
   end
 
   test "no secret, token or account number in the result or the log" do
     log = StringIO.new
     previous = Rails.logger
     Rails.logger = ActiveSupport::Logger.new(log)
-    results = [ pay_live(Script.new(happy_steps)),
-               pay_live(Script.new([ [ 200, fixture("token") ], [ 200, fixture("sign") ], [ 400, fixture("create") ] ])) ]
+    prepare_file
+    results = [ pay_live(Script.new([ [ 200, fixture("execute") ] ])), pay_live(Script.new(initiate_steps)) ]
     output = log.string + results.map { |result| result.to_h.to_json }.join
     assert_includes log.string, "boc"
-    %w[demo-client-secret demo-client-id DEMO-ACCESS-TOKEN DEMO-DEBTOR DEMO-CREDITOR 000000 DEMO-SIGNATURE].each do |secret|
+    %w[demo-client-secret demo-client-id DEMO-ACCESS-TOKEN DEMO-USER-TOKEN DEMO-DEBTOR DEMO-CREDITOR DEMO-SIGNATURE].each do |secret|
       assert_not_includes output, secret
     end
   ensure
