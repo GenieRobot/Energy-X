@@ -33,7 +33,7 @@ const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a
 
 const ZONES = {
   solar: { x: -30, z: 14, rx: 21, rz: 14, h: 1.6 },
-  battery: { x: -5, z: 24, rx: 12, rz: 9, h: 1.6 },
+  battery: { x: 0, z: 25, rx: 22, rz: 13, h: 1.6 },
   substation: { x: 7, z: 9, rx: 8, rz: 6.5, h: 1.7 },
   town: { x: 38, z: 6, rx: 22, rz: 17, h: 1.8 }
 }
@@ -147,7 +147,7 @@ function buildSolar(scene) {
   const geo = new THREE.BoxGeometry(4.0, 0.12, 1.7)
   const mat = new THREE.MeshStandardMaterial({ color: color(0.1, 0.2, 0.55), roughness: 0.3, metalness: 0.45, emissive: color(0.02, 0.05, 0.14) })
   const mesh = new THREE.InstancedMesh(geo, mat, rows * cols)
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.42, 0, 0))
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0.42, 0, 0))
   let i = 0
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
     m.compose(new THREE.Vector3(z.x - 11.5 + c * 4.6, z.h + 1.15, z.z - 7 + r * 2.35), q, new THREE.Vector3(1, 1, 1))
@@ -164,17 +164,19 @@ function buildSolar(scene) {
 
 function buildBattery(scene) {
   const z = ZONES.battery
-  pad(scene, z, 17, 12, 0xa3a39c)
-  fence(scene, z.x, z.z, 17.5, 12.5, z.h)
-  const body = new THREE.InstancedMesh(new THREE.BoxGeometry(3.6, 1.9, 1.8), new THREE.MeshStandardMaterial({ color: 0xeceae2, roughness: 0.6 }), MAX_UNITS)
-  const strip = new THREE.InstancedMesh(new THREE.BoxGeometry(2.4, 0.9, 0.06), new THREE.MeshBasicMaterial({ color: color(0.35, 1.0, 0.4) }), MAX_UNITS)
+  pad(scene, z, 34, 18, 0xa3a39c)
+  fence(scene, z.x, z.z, 34.5, 18.5, z.h)
+  const body = new THREE.InstancedMesh(new THREE.BoxGeometry(7.2, 3.8, 3.6), new THREE.MeshStandardMaterial({ color: 0xeceae2, roughness: 0.6 }), MAX_UNITS)
+  const strip = new THREE.InstancedMesh(new THREE.BoxGeometry(5.4, 1.4, 0.08).translate(2.7, 0, 0), new THREE.MeshBasicMaterial({ color: color(0.35, 1.0, 0.4) }), MAX_UNITS)
+  const frame = new THREE.InstancedMesh(new THREE.BoxGeometry(5.8, 1.8, 0.06), new THREE.MeshBasicMaterial({ color: 0x1c2a33 }), MAX_UNITS)
   body.castShadow = true
   const slots = []
-  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) slots.push(new THREE.Vector3(z.x - 5.7 + c * 3.8, z.h + 0.2, z.z - 2.2 + r * 4.4))
+  for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) slots.push(new THREE.Vector3(z.x - 12 + c * 8, z.h + 0.4, z.z - 3.5 + r * 7))
   body.count = 0
   strip.count = 0
-  scene.add(body, strip)
-  return { body, strip, slots, scales: new Array(MAX_UNITS).fill(0) }
+  frame.count = 0
+  scene.add(body, strip, frame)
+  return { body, strip, frame, slots, scales: new Array(MAX_UNITS).fill(0) }
 }
 
 function buildSubstation(scene) {
@@ -579,7 +581,7 @@ export function mount(element) {
   s = {
     renderer, scene, camera, canvas, hemi, sun, moon, sky, sea, battery, turbines, town, flows,
     shot: "wide", camPos: camera.position.clone(), camAt: look, slide: null,
-    minute: 720, targetMinute: 720, units: 0, phase: "none", lights: 0, time: 0,
+    minute: 720, targetMinute: 720, units: 0, soc: 0, socShown: 0, flow: "idle", phase: "none", lights: 0, time: 0,
     raf: 0, last: performance.now(), frames: 0, fpsAt: performance.now(), fps: 0
   }
   s.onVisibility = () => { if (document.hidden) stop(); else start() }
@@ -603,6 +605,12 @@ export function setMinute(minute) {
 export function setUnits(n) {
   if (!s || !Number.isFinite(n)) return
   s.units = Math.max(0, Math.min(MAX_UNITS, Math.floor(n)))
+}
+
+export function setBattery({ soc, flow } = {}) {
+  if (!s) return
+  if (Number.isFinite(soc)) s.soc = Math.max(0, Math.min(100, soc))
+  s.flow = ["charge", "discharge"].includes(flow) ? flow : "idle"
 }
 
 export function setBlackout(phase) {
@@ -712,27 +720,34 @@ function apply(dt) {
     if (dt === 0) b.scales[i] = target
     if (b.scales[i] < 0.01) continue
     const k = b.scales[i], p = b.slots[i]
-    mtx.compose(tmp.set(p.x, p.y + 0.95 * k, p.z), q, new THREE.Vector3(k, k, k))
+    mtx.compose(tmp.set(p.x, p.y + 1.9 * k, p.z), q, new THREE.Vector3(k, k, k))
     b.body.setMatrixAt(shown, mtx)
-    mtx.compose(tmp.set(p.x, p.y + 1.0 * k, p.z + 0.92 * k), q, new THREE.Vector3(k, k, k))
+    mtx.compose(tmp.set(p.x, p.y + 2.1 * k, p.z + 1.82 * k), q, new THREE.Vector3(k, k, k))
+    b.frame.setMatrixAt(shown, mtx)
+    const fill = Math.max(0.04, s.socShown / 100) * (s.flow === "idle" ? 1 : 0.92 + 0.08 * Math.sin(s.time * 4 + i))
+    mtx.compose(tmp.set(p.x - 2.7 * k, p.y + 2.1 * k, p.z + 1.86 * k), q, new THREE.Vector3(k * fill, k, k))
     b.strip.setMatrixAt(shown, mtx)
     shown++
   }
-  b.body.count = b.strip.count = shown
-  b.body.instanceMatrix.needsUpdate = b.strip.instanceMatrix.needsUpdate = true
+  b.body.count = b.strip.count = b.frame.count = shown
+  b.body.instanceMatrix.needsUpdate = b.strip.instanceMatrix.needsUpdate = b.frame.instanceMatrix.needsUpdate = true
+  s.socShown += (s.soc - s.socShown) * Math.min(1, dt * 2)
+  if (dt === 0) s.socShown = s.soc
+  const pulse = s.flow === "charge" ? 0.75 + 0.25 * Math.sin(s.time * 5) : 1
+  b.strip.material.color.copy(s.soc < 20 ? color(1.0, 0.55, 0.2) : CYAN).multiplyScalar(pulse)
 
   for (const r of s.turbines) r.rotation.z -= dt * 1.4
 
-  // Power flow: into the battery by day, out to the town in the evening and at night.
-  const charging = elev > 0.08
-  const delivering = !charging && s.units > 0 && s.phase !== "fault"
+  // Power flow follows the simulated battery: solar -> battery while charging, battery -> town while discharging.
   const fc = s.flows.charge, fg = s.flows.grid
+  const charging = s.flow === "charge" && s.units > 0
+  const delivering = s.flow === "discharge" && s.units > 0 && s.phase !== "fault"
   fc.target = charging ? 1 : 0
   fc.dir = 1
   fc.col.copy(AMBER)
-  fg.target = s.phase === "fault" ? 0 : charging ? 0.7 : delivering ? 1 : 0
-  fg.dir = charging ? -1 : 1
-  fg.col.copy(charging ? AMBER : CYAN)
+  fg.target = delivering ? 1 : 0
+  fg.dir = 1
+  fg.col.copy(CYAN)
   fg.speed = s.phase === "restore" ? 14 : 7
   for (const f of [fc, fg]) {
     f.level += (f.target - f.level) * Math.min(1, dt * 3)
