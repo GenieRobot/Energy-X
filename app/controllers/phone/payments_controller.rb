@@ -41,10 +41,17 @@ module Phone
 
       if operation.status == "completed"
         unless Contribution.exists?(provider_operation_id: operation.id)
-          if project.status == "funding" && amount_cents <= project.goal_cents - project.raised_cents
-            EnergyX::Funding.contribute!(project: project, who: "Ελένη (you)", kind: "you", amount_cents: amount_cents, provider_operation: operation)
-          else
-            EnergyX::Funding.take_over!(project: project, who: "Ελένη (you)", amount_cents: amount_cents, provider_operation: operation)
+          # The crowd may have filled the project while the bank call ran: look again, and if the
+          # purchase no longer fits, take the allocation over from the crowd instead.
+          project.reload
+          begin
+            if project.status == "funding" && amount_cents <= project.goal_cents - project.raised_cents
+              EnergyX::Funding.contribute!(project: project, who: "Ελένη (you)", kind: "you", amount_cents: amount_cents, provider_operation: operation)
+            else
+              EnergyX::Funding.take_over!(project: project, who: "Ελένη (you)", amount_cents: amount_cents, provider_operation: operation)
+            end
+          rescue EnergyX::Funding::Refused
+            EnergyX::Funding.take_over!(project: project.reload, who: "Ελένη (you)", amount_cents: amount_cents, provider_operation: operation)
           end
         end
         { line1: "POST Bank of Cyprus API · /v1/payments → #{operation.http_status || 201} Created",
