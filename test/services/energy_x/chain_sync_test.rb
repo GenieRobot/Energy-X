@@ -88,7 +88,6 @@ class EnergyX::ChainSyncTest < ActiveSupport::TestCase
   end
 
   test "three errors mark a row failed" do
-    ActiveSupport::Notifications.instrument("energy_x.hour_anchored", audit_seq: 1, digest_hex: "11" * 32)
     go_live
     @fail = true
     2.times { Sync.drain(limit: 1) }
