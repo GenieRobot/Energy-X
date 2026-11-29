@@ -1,0 +1,5 @@
+<% screen = Nokogiri::HTML5.fragment(render(Phone::JiniusScreenComponent.new(snapshot: @snapshot, event_keys: @event_keys))) %>
+<%= turbo_stream.replace "phone-jinius-offers", screen.at_css("#phone-jinius-offers").to_html.html_safe, method: :morph %>
+<%= turbo_stream.replace "phone-log", render(Phone::LogComponent.new(**@log)), method: :morph %>
+<%= turbo_stream.replace "pool", render(PoolComponent.new(snapshot: @snapshot)), method: :morph %>
+<%= turbo_stream.replace "status-line", render(StatusLineComponent.new(snapshot: @snapshot)), method: :morph %>
