@@ -4,5 +4,5 @@ class StatusLineComponent < ApplicationComponent
     @snapshot = snapshot
   end
 
-  def last_event = @snapshot.last_event
+  def last_event = @snapshot["last_event"]
 end
