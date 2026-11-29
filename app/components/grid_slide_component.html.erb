@@ -1,0 +1,11 @@
+<div id="grid" data-blackout-phase="<%= phase %>" class="hx gl fd" style="position:absolute;left:380px;right:470px;bottom:90px;padding:22px 28px;display:flex;flex-direction:column;gap:12px">
+  <div style="font-family:Rajdhani;font-weight:700;font-size:34px;line-height:1.1"><span style="font-size:18px;color:#FFD983;letter-spacing:1px">BONUS · </span>Blackout? Batteries restore supply <span style="color:#7FE3DD">in seconds</span>.</div>
+  <div style="font-size:16px;color:#E3ECF2">The grid operator can call on Energy X batteries when a line or plant fails — more resilience for Cyprus when energy supply routes are at risk.</div>
+  <div style="display:flex;gap:12px;align-items:center">
+    <%= button_to phase_view[:btn], "/run/blackout", disabled: blackout_button_disabled?, style: "height:48px;padding:0 18px;border-radius:8px;border:0;background:#{phase_view[:btn_bg]};color:#0B151D;font-weight:700;font-size:15px;cursor:pointer" %>
+    <div style="flex:1;padding:10px 14px;border-radius:6px;background:#16252F99;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-weight:700;color:<%= phase_view[:color] %>"><%= phase_view[:status] %></span>
+      <span style="font-size:13px;color:#C6D3DC"><%= phase_view[:detail] %></span>
+    </div>
+  </div>
+</div>
