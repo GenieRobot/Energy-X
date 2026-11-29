@@ -104,7 +104,9 @@ module EnergyX
         query = URI.encode_www_form("response_type" => "code", "redirect_uri" => REDIRECT_URI,
                                     "scope" => "UserOAuth2Security", "client_id" => Config.fetch("BOC_CLIENT_ID"),
                                     "paymentid" => payment_id)
-        "#{Client.base_url}/oauth2/authorize?#{query}"
+        # The bank compares the redirect address it hands back, decoded, with the one sent:
+        # a percent-encoded value ends in error=badstate, so it goes into the URL as it is.
+        "#{Client.base_url}/oauth2/authorize?#{query.sub(URI.encode_www_form_component(REDIRECT_URI), REDIRECT_URI)}"
       end
 
       # HTTP calls of the flow. Tokens stay in memory or in BocConsent's file; nothing is logged.
