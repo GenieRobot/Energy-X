@@ -54,15 +54,24 @@ class Phone::PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 1, Contribution.where(kind: "you").count
   end
 
-  test "payment on a live project is declined without a provider call" do
+  test "taps on a live project call the bank and take tokens over from the crowd" do
     EnergyX::Funding.finish!(run: Run.find_by!(slug: "demo"))
-    pay
-    assert_empty @calls
-    assert_equal 0, ProviderOperation.count
-    assert_includes response.body, "Declined · funding goal reached · no payment made"
-    assert_includes response.body, "phone-boc-declined"
-    refute_includes response.body, "Confirmed"
-    assert_equal 0, Contribution.where(kind: "you").count
+    project = EnergyX::Funding.focus_project
+    crowd = -> { project.contributions.where.not(kind: "you").sum(:amount_cents) }
+    before = crowd.call
+    pay(key: "t1", amount: 250)
+    pay(key: "t2", amount: 1000)
+    assert_equal 2, @calls.size
+    assert_equal [ 25_000, 100_000 ], @calls.map { |c| c[:amount_cents] }
+    assert_equal [ 25_000, 100_000 ], Contribution.where(kind: "you").order(:id).pluck(:amount_cents)
+    assert_equal project.goal_cents, project.reload.raised_cents
+    assert_equal "live", project.status
+    assert_equal before - 125_000, crowd.call
+    assert_equal project.raised_cents, project.contributions.sum(:amount_cents)
+    assert_equal 1250, EnergyX::ReadModel.call.dig("eleni", "tokens")
+    assert_includes response.body, "Confirmed"
+    refute_includes response.body, "Declined"
+    assert_includes AuditRecord.order(:seq).last.text, "allocation taken over from the crowd"
   end
 
   test "several taps are separate payments and add exactly the tapped tokens" do
@@ -77,14 +86,17 @@ class Phone::PaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_includes targets, "pool"
   end
 
-  test "last payment is capped to the remaining amount" do
+  test "last payment above the remaining amount is taken in full" do
     project = EnergyX::Funding.focus_project
+    project.contributions.create!(who: "Crowd", kind: "citizen", amount_cents: project.goal_cents - 12_000, wallet: "0x0")
     project.update!(raised_cents: project.goal_cents - 12_000, seeded: true)
     pay
-    assert_equal [ 12_000 ], @calls.map { |c| c[:amount_cents] }
-    assert_equal [12_000], Contribution.where(kind: "you").pluck(:amount_cents)
-    assert_equal "live", project.reload.status
-    assert_includes response.body, "€120 of €250 invested · goal reached"
+    assert_equal [ 25_000 ], @calls.map { |c| c[:amount_cents] }
+    assert_equal [ 25_000 ], Contribution.where(kind: "you").pluck(:amount_cents)
+    assert_equal project.goal_cents, project.reload.raised_cents
+    assert_equal project.goal_cents, project.contributions.sum(:amount_cents)
+    assert_equal "live", project.status
+    assert_includes response.body, "Confirmed"
   end
 
   test "pending refused and failed results write nothing and keep the form usable" do
