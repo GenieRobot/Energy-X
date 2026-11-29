@@ -1,0 +1,2 @@
+<%= turbo_stream.replace "project-page", render(ProjectPageComponent.new(snapshot: @snapshot)), method: :morph %>
+<%= turbo_stream.replace "status-line", render(StatusLineComponent.new(snapshot: @snapshot)), method: :morph %>

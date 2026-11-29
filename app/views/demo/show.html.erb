@@ -29,6 +29,7 @@
     <%= render WasteSlideComponent.new(snapshot: @snapshot) %>
   </section>
   <section data-slide="fund"><%= render ProjectPageComponent.new(snapshot: @snapshot) %></section>
+  <div data-slide="build"><%= render Admin::NewProjectComponent.new %></div>
   <%= render PoolComponent.new(snapshot: @snapshot) %>
   <%= render ChartsComponent.new(snapshot: @snapshot) %>
   <%= render NightCaptionComponent.new %>
