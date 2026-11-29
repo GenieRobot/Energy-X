@@ -1,0 +1,2 @@
+class KeySlideComponent < ApplicationComponent
+end

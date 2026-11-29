@@ -1,0 +1,2 @@
+class CloseSlideComponent < ApplicationComponent
+end
