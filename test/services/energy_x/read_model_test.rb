@@ -153,4 +153,23 @@ class EnergyX::ReadModelTest < ActiveSupport::TestCase
     assert_equal "fault", snap["blackout"]["phase"]
     assert_equal 0, snap["city"]["lights_on_pct"]
   end
+
+  test "after the real Seed, a live project and a pack order the snapshot matches the contract" do
+    run = EnergyX::Seed.call
+    snap = EnergyX::ReadModel.call
+    assert_equal 12_455_010, snap["curtailed_24h_wh"]
+    assert_equal "none", snap["project"]["status"]
+
+    project = EnergyX::Funding.ensure_demo_project!
+    EnergyX::Funding.contribute!(project: project, who: "Ελένη (you)", kind: "you", amount_cents: project.goal_cents)
+    EnergyX::Packs.order!(run: run.reload, offer_id: "pkg-home-150kwh")
+    snap = EnergyX::ReadModel.call
+    assert_equal "live", snap["project"]["status"]
+    assert_equal 1, snap["pool"]["units"]
+    assert_equal 150_000, snap["eleni"]["ert_issued_wh"]
+    assert_nil snap["api"]["boc"]
+    assert_equal 1, snap["packs"]["customers"]
+    assert no_floats?(snap)
+    assert_same_keys(fixture_hash.except("api"), snap.except("api"))
+  end
 end
