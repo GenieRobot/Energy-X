@@ -1,5 +1,5 @@
 class ProviderOperation < ApplicationRecord
-  PROVIDERS = %w[boc jinius nokia].freeze
+  PROVIDERS = %w[boc jinius nokia open_meteo].freeze
   MODES = %w[live simulated].freeze
   STATUSES = %w[completed pending refused unknown failed].freeze
 

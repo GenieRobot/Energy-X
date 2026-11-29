@@ -5,6 +5,7 @@
 | Bank of Cyprus PSD2 sandbox | The first investment: one payment from a demo debtor account to a demo custody account | [boc.md](boc.md) | T112, T113 |
 | Jinius | Reserving an EnergyPass pack | [jinius.md](jinius.md) | T114 |
 | Nokia IOC (Smart Nicosia) | One live reading on the Smart City slide | [nokia.md](nokia.md) | T115 |
+| Open-Meteo (open data) | Real weather and solar irradiance for Nicosia on the Wasted sun slide, display only | [open-meteo.md](open-meteo.md) | — |
 | Anvil (local EVM) | ERC-1155 mint at funding, hourly anchor | [chain.md](chain.md) | T109, T110, T129 |
 | JCC | Deferred: packs cost €0 at reservation | [jinius.md](jinius.md#jcc) | — |
 

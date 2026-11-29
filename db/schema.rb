@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_140000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -137,7 +137,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
     t.datetime "updated_at", null: false
     t.index ["provider", "event_key"], name: "index_provider_operations_on_provider_and_event_key", unique: true
     t.check_constraint "mode::text = ANY (ARRAY['live'::character varying::text, 'simulated'::character varying::text])", name: "provider_operations_mode"
-    t.check_constraint "provider::text = ANY (ARRAY['boc'::character varying::text, 'jinius'::character varying::text, 'nokia'::character varying::text])", name: "provider_operations_provider"
+    t.check_constraint "provider::text = ANY (ARRAY['boc'::character varying, 'jinius'::character varying, 'nokia'::character varying, 'open_meteo'::character varying]::text[])", name: "provider_operations_provider"
     t.check_constraint "status::text = ANY (ARRAY['completed'::character varying::text, 'pending'::character varying::text, 'refused'::character varying::text, 'unknown'::character varying::text, 'failed'::character varying::text])", name: "provider_operations_status"
   end
 

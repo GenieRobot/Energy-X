@@ -1,7 +1,7 @@
 module EnergyX
   module Providers
     module Simulated
-      PREFIXES = { "boc" => "pay", "jinius" => "ord", "nokia" => "tel" }.freeze
+      PREFIXES = { "boc" => "pay", "jinius" => "ord", "nokia" => "tel", "open_meteo" => "wx" }.freeze
 
       def self.result(provider:, route:, amount_cents: nil, detail: nil)
         provider = provider.to_s
