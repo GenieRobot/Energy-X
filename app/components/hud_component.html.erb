@@ -1,0 +1,23 @@
+<div id="hud" style="display:contents" data-step-index="<%= step_index %>" data-minute="<%= minute %>" data-units="<%= units %>">
+  <div style="display:flex;align-items:center;gap:10px;padding-right:12px">
+    <div style="display:flex;flex-direction:column;gap:3px">
+      <%= image_tag "energy-x-logo.svg", width: 140, height: 30, alt: "Energy X", role: "img", aria: { label: "Energy X" } %>
+      <div style="font-size:11px;color:#C6D3DC"><%= live %> live · <%= funding %> funding</div>
+    </div>
+  </div>
+  <% tiles.each do |tile| %>
+    <div style="display:flex;align-items:center;gap:10px;height:46px;padding:0 13px;border-radius:6px;background:#16252F99;box-shadow:inset 0 0 0 1px #4A667A">
+      <div style="width:10px;height:10px;border-radius:2px;background:<%= tile[:color] %>"></div>
+      <div style="display:flex;flex-direction:column">
+        <div style="font-size:10px;color:#C6D3DC;letter-spacing:.8px"><%= tile[:label] %></div>
+        <div style="font-family:Rajdhani;font-weight:700;font-size:21px;line-height:1"><%= tile[:value] %> <span style="font-size:13px;color:#C6D3DC"><%= tile[:unit] %></span></div>
+      </div>
+    </div>
+  <% end %>
+  <div style="flex:1"></div>
+  <span style="padding:5px 9px;border-radius:4px;background:#5A4512;color:#FFD983;font-size:11px;font-weight:600;letter-spacing:.8px">SIMULATION</span>
+  <div style="display:flex;flex-direction:column;align-items:flex-end;padding:0 6px">
+    <div style="font-family:Rajdhani;font-weight:700;font-size:28px;line-height:1"><%= clock %></div>
+    <div style="font-size:11px;color:#C6D3DC"><%= day_and_phase %></div>
+  </div>
+</div>
