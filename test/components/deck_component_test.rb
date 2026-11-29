@@ -26,7 +26,7 @@ class DeckComponentTest < ViewComponent::TestCase
     assert_selector "button[aria-label='Previous slide']", text: "‹"
     assert_selector "button[aria-label='Next slide']", text: "›"
     assert_selector "form[action='/run/reset'] button", text: "Reset"
-    assert_selector "[data-deck-target=switcher][hidden]", visible: :all
+    assert_selector "[data-deck-target=switcher][style*='display:none']", visible: :all
     %w[Phone Project\ page New\ project Pool Ledger Business Smart\ City Blackout].each do |name|
       assert_selector "[data-deck-target=switcher] button", text: name, visible: :all
     end

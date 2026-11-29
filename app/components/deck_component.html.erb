@@ -1,5 +1,5 @@
 <div class="deck" data-deck-target="bar" data-deck-slides="<%= slides_json %>" style="display:contents">
-  <div data-deck-target="switcher" hidden style="flex:1;min-width:0;display:flex;align-items:center;gap:14px">
+  <div data-deck-target="switcher" style="display:none;flex:1;min-width:0;align-items:center;gap:14px">
     <% SWITCHER.each do |group| %>
       <div style="display:flex;align-items:center;gap:6px">
         <span style="font-size:11px;font-weight:700;letter-spacing:.8px;color:<%= group[:color] %>"><%= group[:name] %></span>

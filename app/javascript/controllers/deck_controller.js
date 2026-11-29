@@ -81,7 +81,7 @@ export default class extends Controller {
     const slides = this.slides
     const current = this.slideValue - 1
     this.labelTarget.textContent = free ? "Free play · ‹ back to slides" : `${this.slideValue} / 10 · ${slides[current].title}`
-    this.switcherTarget.hidden = !free
+    this.switcherTarget.style.display = free ? "flex" : "none"
     this.dotTargets.forEach((dot, i) => {
       const on = !free && i === current
       const mark = dot.firstElementChild
