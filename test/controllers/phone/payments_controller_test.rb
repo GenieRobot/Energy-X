@@ -22,7 +22,9 @@ class Phone::PaymentsControllerTest < ActionDispatch::IntegrationTest
   end
 
   def pay(key: "aaaaaaaaaaaaaaaa", amount: 250, **opts)
-    recorder = ->(**kw) { @calls << kw; result(**opts) }
+    calls = @calls
+    canned = result(**opts)
+    recorder = ->(**kw) { calls << kw; canned }
     with_adapter(EnergyX::Providers::Boc, :pay, recorder) do
       post "/phone/boc/payments", params: { amount_eur: amount, event_key: key }, as: :turbo_stream
     end

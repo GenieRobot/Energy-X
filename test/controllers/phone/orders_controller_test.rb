@@ -18,8 +18,9 @@ class Phone::OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   def order(offer_id: "pkg-home-150kwh", key: "bbbbbbbbbbbbbbbb", status: "completed")
+    calls = @calls
     recorder = lambda do |**kw|
-      @calls << kw
+      calls << kw
       EnergyX::Providers::Result.new(mode: "simulated", status: status, route: "POST order", http_status: 201,
                                      reference: "JIN-1", detail: "Home evening 150 kWh", response: {})
     end
