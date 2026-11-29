@@ -1,0 +1,13 @@
+# Synthetic local demo personas (constitution §6: fictional participants only).
+# The signed session may only select one of these keys; production identity is
+# out of scope. Labels and roles match the `people` table introduced in T002.
+shared:
+  operator:
+    label: Demo Operator
+    role: operator
+  citizen_a:
+    label: Demo Citizen A
+    role: citizen
+  citizen_b:
+    label: Demo Citizen B
+    role: citizen

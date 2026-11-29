@@ -1,0 +1,32 @@
+# PostgreSQL 18.7, UTF8, UTC. Local development and test databases are isolated
+# per worktree: the name is built from ENERGY_X_DB_SLUG and DATABASE_URL is
+# rejected. See lib/energy_x/database_environment.rb and
+# specs/001-energy-x/quickstart.md.
+<% require_relative "../lib/energy_x/database_environment" %>
+
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  max_connections: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  variables:
+    timezone: UTC
+
+local: &local
+  <<: *default
+  host: <%= ENV["PGHOST"] %>
+  port: <%= ENV["PGPORT"] %>
+  username: <%= ENV["PGUSER"] %>
+
+<% if EnergyX::DatabaseEnvironment::LOCAL_ENVIRONMENTS.include?(Rails.env) %>
+<%= Rails.env %>:
+  <<: *local
+  database: <%= EnergyX::DatabaseEnvironment.database_name(Rails.env) %>
+<% end %>
+
+# Dedicated database. The password comes from encrypted deployment secrets
+# (.kamal/secrets), never from the repository.
+production:
+  <<: *default
+  database: <%= EnergyX::DatabaseEnvironment::PRODUCTION_DATABASE %>
+  username: energy_x
+  password: <%= ENV["ENERGY_X_DATABASE_PASSWORD"] %>

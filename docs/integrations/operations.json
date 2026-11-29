@@ -1,0 +1,727 @@
+{
+  "boc": [
+    {
+      "name": "Oauth - Client Credential",
+      "method": "POST",
+      "uri_template": "{{url}}/oauth2/token",
+      "header_names": [
+        "Content-Type"
+      ],
+      "query_names": []
+    },
+    {
+      "name": "Oauth - Introspect",
+      "method": "POST",
+      "uri_template": "{{url}}/oauth2/introspect",
+      "header_names": [
+        "Content-Type"
+      ],
+      "query_names": []
+    },
+    {
+      "name": "CreateSubscription",
+      "method": "POST",
+      "uri_template": "{{url}}/v1/subscriptions",
+      "header_names": [
+        "APIm-Debug-Trans-Id",
+        "Authorization",
+        "Content-Type",
+        "app_name",
+        "journeyId",
+        "originUserId",
+        "timeStamp",
+        "tppid"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "Oauth - Authorisation Code",
+      "method": "POST",
+      "uri_template": "{{url}}/oauth2/token",
+      "header_names": [
+        "Content-Type"
+      ],
+      "query_names": []
+    },
+    {
+      "name": "RetrieveSubscription",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/subscriptions/{{subscriptionId}}",
+      "header_names": [
+        "APIm-Debug-Trans-Id",
+        "Authorization",
+        "Content-Type",
+        "X-RateLimit-Limit",
+        "journeyId",
+        "originUserId",
+        "timestamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "UpdateSubscription",
+      "method": "PATCH",
+      "uri_template": "{{url}}/v1/subscriptions/{{subscriptionId}}",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "timeStamp",
+        "tppid"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "GetSubscriptionForAccounts",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/subscriptions/accounts/{{subscriptionId}}",
+      "header_names": [
+        "APIm-Debug-Trans-Id",
+        "Authorization",
+        "Content-Type",
+        "X-RateLimit-Limit",
+        "journeyId",
+        "originUserId",
+        "timestamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "GetConnectedCustomers",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/customers",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "lang",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret",
+        "maxCount"
+      ]
+    },
+    {
+      "name": "GetAccounts",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/accounts",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "FundAvailability",
+      "method": "POST",
+      "uri_template": "{{url}}/v1/payments/fundAvailability",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "GetAvlBalance",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/accounts/{{accNumber}}/balance",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "AccountDetails",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/accounts/{{accNumber}}",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "GetAcc Statement",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/accounts/{{accNumber}}/statement",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret",
+        "startDate",
+        "endDate",
+        "maxCount"
+      ]
+    },
+    {
+      "name": "SignRequest",
+      "method": "POST",
+      "uri_template": "https://sandbox-apis.bankofcyprus.com/df-boc-org-sb/sb/jwssignverifyapi/sign",
+      "header_names": [
+        "Content-Type",
+        "env",
+        "tppId",
+        "x-ibm-client-id"
+      ],
+      "query_names": []
+    },
+    {
+      "name": "SignRequest-MassPayment",
+      "method": "POST",
+      "uri_template": "https://sandbox-apis.bankofcyprus.com/df-boc-org-sb/sb/jwssignverifyapi/sign",
+      "header_names": [
+        "Content-Type",
+        "tppId"
+      ],
+      "query_names": []
+    },
+    {
+      "name": "SignRequest-GroupPayments",
+      "method": "POST",
+      "uri_template": "https://sandbox-apis.bankofcyprus.com/df-boc-org-sb/sb/jwssignverifyapi/sign",
+      "header_names": [
+        "Content-Type",
+        "tppId"
+      ],
+      "query_names": []
+    },
+    {
+      "name": "SignRequest-paymentWithAttachment",
+      "method": "POST",
+      "uri_template": "https://sandbox-apis.bankofcyprus.com/df-boc-org-sb/sb/jwssignverifyapi/sign",
+      "header_names": [
+        "Content-Type",
+        "tppId"
+      ],
+      "query_names": []
+    },
+    {
+      "name": "CreatePayment",
+      "method": "POST",
+      "uri_template": "{{url}}/v1/payments",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "lang",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "CreateMassPayments",
+      "method": "POST",
+      "uri_template": "{{url}}/v1/massPayments",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "lang",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "CreateGroupPayment",
+      "method": "POST",
+      "uri_template": "{{url}}/v1/payments/groupPayments",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "lang",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "ApprovePayment",
+      "method": "POST",
+      "uri_template": "{{url}}/v1/payments/{{PmtId}}/authorize",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "CancelPayment",
+      "method": "DELETE",
+      "uri_template": "{{url}}/v1/payments/{{PmtId}}",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "GetAccountPayments",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/payments/accounts/{{accNumber}}",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "GetPayment",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/payments/{{PmtId}}",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "GetPaymentStatus",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/payments/{{PmtId}}/status",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "GetPaymentDetails",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/payments/{{PmtId}}",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    },
+    {
+      "name": "getMassPaymentStatus-Filename",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/massPayments",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "lang",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret",
+        "filename"
+      ]
+    },
+    {
+      "name": "getMassPaymentStatus-AllParams",
+      "method": "GET",
+      "uri_template": "{{url}}/v1/massPayments",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "lang",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret",
+        "filename",
+        "endToEndId",
+        "transactionDate"
+      ]
+    },
+    {
+      "name": "GetBranches",
+      "method": "GET",
+      "uri_template": "{{url}}/dev/psd2/v1/bank/branches",
+      "header_names": [
+        "Authorization",
+        "Content-Type",
+        "journeyId",
+        "originUserId",
+        "subscriptionId",
+        "timeStamp",
+        "tppId"
+      ],
+      "query_names": [
+        "client_id",
+        "client_secret"
+      ]
+    }
+  ],
+  "nokia": {
+    "base_path": "/backend/openapi",
+    "operations": [
+      {
+        "path": "/getLatestTelemetry",
+        "method": "GET",
+        "parameters": [
+          {
+            "name": "entityType",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "entityName",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "keys",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          }
+        ],
+        "success_ref": "#/definitions/response"
+      },
+      {
+        "path": "/getLatestAttribute",
+        "method": "GET",
+        "parameters": [
+          {
+            "name": "entityType",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "entityName",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "success_ref": "#/definitions/response"
+      },
+      {
+        "path": "/getTenantDevices",
+        "method": "GET",
+        "parameters": [
+          {
+            "name": "entityType",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "entityName",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          }
+        ],
+        "success_ref": "#/definitions/response"
+      },
+      {
+        "path": "/getTelemetryRange",
+        "method": "GET",
+        "parameters": [
+          {
+            "name": "entityType",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "entityName",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "startTs",
+            "in": "query",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "endTs",
+            "in": "query",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "keys",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "username",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "password",
+            "in": "query",
+            "required": false,
+            "type": "string",
+            "format": "password"
+          }
+        ],
+        "success_ref": "#/definitions/response"
+      },
+      {
+        "path": "/getAlarms",
+        "method": "GET",
+        "parameters": [
+          {
+            "name": "entityType",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "entityName",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "type": "string"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "type": "int"
+          }
+        ],
+        "success_ref": "#/definitions/response"
+      },
+      {
+        "path": "/object_types",
+        "method": "GET",
+        "parameters": [],
+        "success_ref": "#/definitions/objectType"
+      },
+      {
+        "path": "/analytics",
+        "method": "GET",
+        "parameters": [],
+        "success_ref": "#/definitions/analytics"
+      },
+      {
+        "path": "/getTrafficReports",
+        "method": "GET",
+        "parameters": [
+          {
+            "name": "va_ids",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "group_by",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "success_ref": "#/definitions/trafficReports"
+      },
+      {
+        "path": "/generalReports",
+        "method": "GET",
+        "parameters": [
+          {
+            "name": "group_by",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "line_type",
+            "in": "query",
+            "required": true,
+            "type": "string"
+          },
+          {
+            "name": "start_date",
+            "in": "query",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "end_date",
+            "in": "query",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "success_ref": "#/definitions/generalReports"
+      },
+      {
+        "path": "/hourlyReports",
+        "method": "GET",
+        "parameters": [
+          {
+            "name": "week",
+            "in": "query",
+            "required": true,
+            "type": "integer"
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "type": "integer"
+          }
+        ],
+        "success_ref": "#/definitions/response"
+      }
+    ]
+  }
+}

@@ -1,0 +1,678 @@
+{
+ "version": "0.6",
+ "nodes": [
+  {
+   "id": "T101",
+   "title": "Foundation: schema, routes, config, styles, shared helpers",
+   "prio": "P0",
+   "wave": 1,
+   "model": "opus",
+   "minutes": 25,
+   "file": "t101-foundation-schema-routes-config-styles-shared-he.md",
+   "owned": [
+    "Gemfile",
+    "Gemfile.lock",
+    "config/database.yml",
+    "config/routes.rb",
+    "config/initializers/energy_x.rb",
+    "config/energy_x/plan.json",
+    "config/energy_x/names.json",
+    "config/energy_x/offers.json",
+    ".env.example",
+    ".gitignore",
+    "db/migrate/*_create_energy_x_tables.rb",
+    "db/schema.rb",
+    "app/models/run.rb",
+    "app/models/tick.rb",
+    "app/models/project.rb",
+    "app/models/contribution.rb",
+    "app/models/pack_order.rb",
+    "app/models/provider_operation.rb",
+    "app/models/audit_record.rb",
+    "app/models/ledger_event.rb",
+    "app/models/chain_op.rb",
+    "app/services/energy_x/config.rb",
+    "app/services/energy_x/snapshot.rb",
+    "app/components/application_component.rb",
+    "app/assets/stylesheets/energy_x.css",
+    "app/views/layouts/application.html.erb",
+    "test/test_helper.rb",
+    "test/fixtures/files/energy_x/snapshot.json",
+    "test/models/energy_x_schema_test.rb",
+    "test/services/energy_x/config_test.rb",
+    "test/services/energy_x/snapshot_test.rb",
+    "test/components/application_component_test.rb"
+   ],
+   "depends_on": []
+  },
+  {
+   "id": "T102",
+   "title": "Dispatch engine: EnergyX::Tick",
+   "prio": "P0",
+   "wave": 1,
+   "model": "sonnet",
+   "minutes": 35,
+   "file": "t102-dispatch-engine-energyx-tick.md",
+   "owned": [
+    "config/energy_x/scenario.json",
+    "test/fixtures/files/energy_x/vectors.json",
+    "app/services/energy_x/scenario.rb",
+    "app/services/energy_x/tick.rb",
+    "test/services/energy_x/scenario_test.rb",
+    "test/services/energy_x/tick_test.rb"
+   ],
+   "depends_on": []
+  },
+  {
+   "id": "T103",
+   "title": "Run advance, seed and blackout",
+   "prio": "P0",
+   "wave": 3,
+   "model": "sonnet",
+   "minutes": 35,
+   "file": "t103-run-advance-seed-and-blackout.md",
+   "owned": [
+    "app/services/energy_x/advance.rb",
+    "app/services/energy_x/blackout.rb",
+    "app/services/energy_x/seed.rb",
+    "db/seeds.rb",
+    "test/services/energy_x/advance_test.rb",
+    "test/services/energy_x/blackout_test.rb",
+    "test/services/energy_x/seed_test.rb"
+   ],
+   "depends_on": [
+    "T101",
+    "T102",
+    "T104"
+   ]
+  },
+  {
+   "id": "T104",
+   "title": "Audit hash chain and hourly anchor",
+   "prio": "P0",
+   "wave": 2,
+   "model": "haiku",
+   "minutes": 20,
+   "file": "t104-audit-hash-chain-and-hourly-anchor.md",
+   "owned": [
+    "app/services/energy_x/audit.rb",
+    "test/services/energy_x/audit_test.rb"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T105",
+   "title": "Funding: project, contributions, crowd",
+   "prio": "P0",
+   "wave": 3,
+   "model": "sonnet",
+   "minutes": 30,
+   "file": "t105-funding-project-contributions-crowd.md",
+   "owned": [
+    "app/services/energy_x/prng.rb",
+    "app/services/energy_x/funding.rb",
+    "test/services/energy_x/prng_test.rb",
+    "test/services/energy_x/funding_test.rb"
+   ],
+   "depends_on": [
+    "T101",
+    "T104"
+   ]
+  },
+  {
+   "id": "T106",
+   "title": "Packs: offers, orders, crowd reservations",
+   "prio": "P0",
+   "wave": 3,
+   "model": "haiku",
+   "minutes": 25,
+   "file": "t106-packs-offers-orders-crowd-reservations.md",
+   "owned": [
+    "app/services/energy_x/packs.rb",
+    "test/services/energy_x/packs_test.rb"
+   ],
+   "depends_on": [
+    "T101",
+    "T104"
+   ]
+  },
+  {
+   "id": "T107",
+   "title": "Income statement",
+   "prio": "P0",
+   "wave": 2,
+   "model": "haiku",
+   "minutes": 15,
+   "file": "t107-income-statement.md",
+   "owned": [
+    "app/services/energy_x/income.rb",
+    "test/services/energy_x/income_test.rb"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T108",
+   "title": "Read model: the snapshot",
+   "prio": "P0",
+   "wave": 4,
+   "model": "sonnet",
+   "minutes": 30,
+   "file": "t108-read-model-the-snapshot.md",
+   "owned": [
+    "app/services/energy_x/read_model.rb",
+    "test/services/energy_x/read_model_test.rb"
+   ],
+   "depends_on": [
+    "T101",
+    "T103",
+    "T105",
+    "T106",
+    "T107",
+    "T104"
+   ]
+  },
+  {
+   "id": "T109",
+   "title": "Contract: EnergyXLedger on Anvil",
+   "prio": "P0",
+   "wave": 1,
+   "model": "sonnet",
+   "minutes": 25,
+   "file": "t109-contract-energyxledger-on-anvil.md",
+   "owned": [
+    "chain/foundry.toml",
+    "chain/src/EnergyXLedger.sol",
+    "chain/test/EnergyXLedger.t.sol",
+    "chain/remappings.txt",
+    "chain/lib/",
+    "chain/README.md",
+    "lib/tasks/energy_x_chain.rake"
+   ],
+   "depends_on": []
+  },
+  {
+   "id": "T110",
+   "title": "Chain client over JSON-RPC",
+   "prio": "P0",
+   "wave": 2,
+   "model": "sonnet",
+   "minutes": 30,
+   "file": "t110-chain-client-over-json-rpc.md",
+   "owned": [
+    "app/services/energy_x/chain.rb",
+    "test/services/energy_x/chain_test.rb"
+   ],
+   "depends_on": [
+    "T101",
+    "T109"
+   ]
+  },
+  {
+   "id": "T111",
+   "title": "Provider base: result, operation record, HTTP, simulated mode",
+   "prio": "P0",
+   "wave": 2,
+   "model": "sonnet",
+   "minutes": 20,
+   "file": "t111-provider-base-result-operation-record-http-simul.md",
+   "owned": [
+    "app/services/energy_x/providers/result.rb",
+    "app/services/energy_x/providers/operation.rb",
+    "app/services/energy_x/providers/http.rb",
+    "app/services/energy_x/providers/simulated.rb",
+    "test/services/energy_x/providers/operation_test.rb",
+    "test/services/energy_x/providers/http_test.rb"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T112",
+   "title": "Bank of Cyprus adapter: sandbox payment",
+   "prio": "P0",
+   "wave": 3,
+   "model": "opus",
+   "minutes": 40,
+   "file": "t112-bank-of-cyprus-adapter-sandbox-payment.md",
+   "owned": [
+    "app/services/energy_x/providers/boc.rb",
+    "test/services/energy_x/providers/boc_test.rb",
+    "test/fixtures/files/energy_x/boc/"
+   ],
+   "depends_on": [
+    "T111"
+   ]
+  },
+  {
+   "id": "T113",
+   "title": "Bank of Cyprus consent setup and live check",
+   "prio": "P0",
+   "wave": 4,
+   "model": "sonnet",
+   "minutes": 25,
+   "file": "t113-bank-of-cyprus-consent-setup-and-live-check.md",
+   "owned": [
+    "app/services/energy_x/providers/boc_consent.rb",
+    "lib/tasks/energy_x_boc.rake",
+    "test/services/energy_x/providers/boc_consent_test.rb",
+    "docs/validation/boc-sandbox.md"
+   ],
+   "depends_on": [
+    "T112"
+   ]
+  },
+  {
+   "id": "T114",
+   "title": "Jinius adapter from the technical guide",
+   "prio": "P0",
+   "wave": 3,
+   "model": "opus",
+   "minutes": 40,
+   "file": "t114-jinius-adapter-from-the-technical-guide.md",
+   "owned": [
+    "app/services/energy_x/providers/jinius.rb",
+    "test/services/energy_x/providers/jinius_test.rb",
+    "test/fixtures/files/energy_x/jinius/",
+    "docs/integrations/jinius.md",
+    "docs/validation/jinius-sandbox.md"
+   ],
+   "depends_on": [
+    "T111"
+   ]
+  },
+  {
+   "id": "T115",
+   "title": "Nokia IOC adapter: one live reading",
+   "prio": "P1",
+   "wave": 3,
+   "model": "sonnet",
+   "minutes": 25,
+   "file": "t115-nokia-ioc-adapter-one-live-reading.md",
+   "owned": [
+    "app/services/energy_x/providers/nokia.rb",
+    "test/services/energy_x/providers/nokia_test.rb",
+    "test/fixtures/files/energy_x/nokia/",
+    "docs/validation/nokia-live.md"
+   ],
+   "depends_on": [
+    "T111"
+   ]
+  },
+  {
+   "id": "T116",
+   "title": "Top bar: HudComponent and logo",
+   "prio": "P0",
+   "wave": 2,
+   "model": "haiku",
+   "minutes": 20,
+   "file": "t116-top-bar-hudcomponent-and-logo.md",
+   "owned": [
+    "app/components/hud_component.rb",
+    "app/components/hud_component.html.erb",
+    "test/components/hud_component_test.rb",
+    "app/assets/images/energy-x-logo.svg"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T117",
+   "title": "Pool column: PoolComponent",
+   "prio": "P0",
+   "wave": 2,
+   "model": "haiku",
+   "minutes": 25,
+   "file": "t117-pool-column-poolcomponent.md",
+   "owned": [
+    "app/components/pool_component.rb",
+    "app/components/pool_component.html.erb",
+    "test/components/pool_component_test.rb"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T118",
+   "title": "24-hour charts: ChartsComponent and ChartPath",
+   "prio": "P0",
+   "wave": 2,
+   "model": "sonnet",
+   "minutes": 30,
+   "file": "t118-24-hour-charts-chartscomponent-and-chartpath.md",
+   "owned": [
+    "app/components/charts_component.rb",
+    "app/components/charts_component.html.erb",
+    "test/components/charts_component_test.rb",
+    "app/services/energy_x/chart_path.rb",
+    "test/services/energy_x/chart_path_test.rb"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T119",
+   "title": "Static slides: key, business, roadmap, close",
+   "prio": "P0",
+   "wave": 2,
+   "model": "haiku",
+   "minutes": 25,
+   "file": "t119-static-slides-key-business-roadmap-close.md",
+   "owned": [
+    "app/components/key_slide_component.rb",
+    "app/components/key_slide_component.html.erb",
+    "app/components/business_slide_component.rb",
+    "app/components/business_slide_component.html.erb",
+    "app/components/roadmap_slide_component.rb",
+    "app/components/roadmap_slide_component.html.erb",
+    "app/components/close_slide_component.rb",
+    "app/components/close_slide_component.html.erb",
+    "test/components/static_slides_test.rb"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T120",
+   "title": "Slide 2: WasteSlideComponent",
+   "prio": "P0",
+   "wave": 3,
+   "model": "haiku",
+   "minutes": 25,
+   "file": "t120-slide-2-wasteslidecomponent.md",
+   "owned": [
+    "app/components/waste_slide_component.rb",
+    "app/components/waste_slide_component.html.erb",
+    "app/components/waste_bars_component.rb",
+    "app/components/waste_bars_component.html.erb",
+    "test/components/waste_slide_component_test.rb"
+   ],
+   "depends_on": [
+    "T101",
+    "T118"
+   ]
+  },
+  {
+   "id": "T121",
+   "title": "Slide 3: ProjectPageComponent",
+   "prio": "P0",
+   "wave": 2,
+   "model": "haiku",
+   "minutes": 25,
+   "file": "t121-slide-3-projectpagecomponent.md",
+   "owned": [
+    "app/components/project_page_component.rb",
+    "app/components/project_page_component.html.erb",
+    "test/components/project_page_component_test.rb"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T122",
+   "title": "Slide 5: LedgerSlideComponent",
+   "prio": "P0",
+   "wave": 2,
+   "model": "haiku",
+   "minutes": 25,
+   "file": "t122-slide-5-ledgerslidecomponent.md",
+   "owned": [
+    "app/components/ledger_slide_component.rb",
+    "app/components/ledger_slide_component.html.erb",
+    "test/components/ledger_slide_component_test.rb"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T123",
+   "title": "Slides 6 and 7: city and grid",
+   "prio": "P0",
+   "wave": 2,
+   "model": "haiku",
+   "minutes": 25,
+   "file": "t123-slides-6-and-7-city-and-grid.md",
+   "owned": [
+    "app/components/city_slide_component.rb",
+    "app/components/city_slide_component.html.erb",
+    "app/components/grid_slide_component.rb",
+    "app/components/grid_slide_component.html.erb",
+    "test/components/city_grid_components_test.rb"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T124",
+   "title": "Deck: slides, bottom bar, cues, free play",
+   "prio": "P0",
+   "wave": 2,
+   "model": "sonnet",
+   "minutes": 30,
+   "file": "t124-deck-slides-bottom-bar-cues-free-play.md",
+   "owned": [
+    "app/components/deck_component.rb",
+    "app/components/deck_component.html.erb",
+    "app/components/status_line_component.rb",
+    "app/components/status_line_component.html.erb",
+    "app/components/night_caption_component.rb",
+    "app/components/night_caption_component.html.erb",
+    "app/javascript/controllers/deck_controller.js",
+    "test/components/deck_component_test.rb",
+    "test/system/deck_test.rb"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T125",
+   "title": "Phone shell and motion",
+   "prio": "P0",
+   "wave": 2,
+   "model": "sonnet",
+   "minutes": 30,
+   "file": "t125-phone-shell-and-motion.md",
+   "owned": [
+    "app/components/phone_component.rb",
+    "app/components/phone_component.html.erb",
+    "app/javascript/controllers/phone_controller.js",
+    "app/javascript/controllers/phone_motion_controller.js",
+    "test/components/phone_component_test.rb",
+    "test/system/phone_test.rb"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T126",
+   "title": "Phone screens: home, BoC-style, Jinius-style",
+   "prio": "P0",
+   "wave": 2,
+   "model": "haiku",
+   "minutes": 30,
+   "file": "t126-phone-screens.md",
+   "owned": [
+    "app/components/phone/home_screen_component.rb",
+    "app/components/phone/home_screen_component.html.erb",
+    "app/components/phone/boc_screen_component.rb",
+    "app/components/phone/boc_screen_component.html.erb",
+    "app/components/phone/jinius_screen_component.rb",
+    "app/components/phone/jinius_screen_component.html.erb",
+    "app/components/phone/log_component.rb",
+    "app/components/phone/log_component.html.erb",
+    "test/components/phone/screens_test.rb"
+   ],
+   "depends_on": [
+    "T101"
+   ]
+  },
+  {
+   "id": "T127",
+   "title": "Demo page, run endpoints and clock",
+   "prio": "P0",
+   "wave": 5,
+   "model": "opus",
+   "minutes": 40,
+   "file": "t127-demo-page-run-endpoints-and-clock.md",
+   "owned": [
+    "app/controllers/demo_controller.rb",
+    "app/controllers/runs_controller.rb",
+    "app/views/demo/show.html.erb",
+    "app/views/runs/_streams.turbo_stream.erb",
+    "app/helpers/live_panels_helper.rb",
+    "app/javascript/controllers/clock_controller.js",
+    "test/controllers/runs_controller_test.rb",
+    "test/controllers/demo_controller_test.rb",
+    "test/system/clock_test.rb"
+   ],
+   "depends_on": [
+    "T103",
+    "T108",
+    "T116",
+    "T117",
+    "T118",
+    "T119",
+    "T120",
+    "T121",
+    "T122",
+    "T123",
+    "T124",
+    "T125",
+    "T126"
+   ]
+  },
+  {
+   "id": "T128",
+   "title": "Phone endpoints: payment and order",
+   "prio": "P0",
+   "wave": 5,
+   "model": "sonnet",
+   "minutes": 30,
+   "file": "t128-phone-endpoints.md",
+   "owned": [
+    "app/controllers/phone/payments_controller.rb",
+    "app/controllers/phone/orders_controller.rb",
+    "app/views/phone/payments/create.turbo_stream.erb",
+    "app/views/phone/orders/create.turbo_stream.erb",
+    "test/controllers/phone/payments_controller_test.rb",
+    "test/controllers/phone/orders_controller_test.rb"
+   ],
+   "depends_on": [
+    "T105",
+    "T106",
+    "T108",
+    "T112",
+    "T114",
+    "T125",
+    "T126"
+   ]
+  },
+  {
+   "id": "T129",
+   "title": "Chain wiring: mint on funding, anchor each hour",
+   "prio": "P0",
+   "wave": 4,
+   "model": "sonnet",
+   "minutes": 25,
+   "file": "t129-chain-wiring-mint-on-funding-anchor-each-hour.md",
+   "owned": [
+    "app/services/energy_x/chain_sync.rb",
+    "config/initializers/energy_x_chain_sync.rb",
+    "test/services/energy_x/chain_sync_test.rb"
+   ],
+   "depends_on": [
+    "T110",
+    "T103",
+    "T105",
+    "T104"
+   ]
+  },
+  {
+   "id": "T130",
+   "title": "Golden demo: scripted run and walkthrough test",
+   "prio": "P0",
+   "wave": 6,
+   "model": "opus",
+   "minutes": 30,
+   "file": "t130-golden-demo-scripted-run-and-walkthrough-test.md",
+   "owned": [
+    "lib/tasks/energy_x_demo.rake",
+    "test/integration/energy_x_demo_test.rb",
+    "test/system/demo_walkthrough_test.rb"
+   ],
+   "depends_on": [
+    "T127",
+    "T128",
+    "T129"
+   ]
+  },
+  {
+   "id": "T131",
+   "title": "Live verification and rehearsal",
+   "prio": "P0",
+   "wave": 7,
+   "model": "sonnet",
+   "minutes": 20,
+   "file": "t131-live-verification-and-rehearsal.md",
+   "owned": [
+    "lib/tasks/energy_x_verify.rake",
+    "docs/validation/rehearsal.md",
+    "test/tasks/energy_x_verify_test.rb"
+   ],
+   "depends_on": [
+    "T130",
+    "T113"
+   ]
+  },
+  {
+   "id": "T132",
+   "title": "Admin: new project panel in free play",
+   "prio": "P1",
+   "wave": 8,
+   "model": "sonnet",
+   "minutes": 30,
+   "file": "t132-admin-new-project-panel-in-free-play.md",
+   "owned": [
+    "app/components/admin/new_project_component.rb",
+    "app/components/admin/new_project_component.html.erb",
+    "app/controllers/admin/projects_controller.rb",
+    "app/views/admin/projects/create.turbo_stream.erb",
+    "test/components/admin/new_project_component_test.rb",
+    "test/controllers/admin/projects_controller_test.rb"
+   ],
+   "depends_on": [
+    "T127"
+   ]
+  },
+  {
+   "id": "T133",
+   "title": "Mount the 3D island view",
+   "prio": "P1",
+   "wave": 8,
+   "model": "sonnet",
+   "minutes": 30,
+   "file": "t133-mount-the-3d-island-view.md",
+   "owned": [
+    "app/javascript/controllers/twin_controller.js",
+    "vendor/javascript/twin/",
+    "test/system/twin_test.rb"
+   ],
+   "depends_on": [
+    "T127"
+   ]
+  }
+ ]
+}

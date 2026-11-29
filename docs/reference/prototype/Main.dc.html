@@ -1,0 +1,1010 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Energy X — Live pitch app</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rajdhani:wght@500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#7FE3DD}a:hover{color:#B5F0EC}
+button,input,select{font-family:inherit}
+.hx{position:relative;clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+.hx::before,.hx::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none}
+.hx::before{left:0;top:0;background:linear-gradient(135deg,transparent 50%,#56738A 50%,#56738A calc(50% + 1.5px),transparent calc(50% + 1.5px))}
+.hx::after{right:0;bottom:0;background:linear-gradient(135deg,transparent calc(50% - 1.5px),#56738A calc(50% - 1.5px),#56738A 50%,transparent 50%)}
+.gl{background:#1F3241C4;backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px #56738A}
+.fd{transition:opacity .45s ease}
+@keyframes ex-pulse{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.6);opacity:0}}
+@keyframes ex-spark{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.2;transform:scale(.6)}}
+.pulse{animation:ex-pulse 1.4s ease-out infinite}
+.spark{animation:ex-spark .18s linear infinite}
+.sel{height:44px;box-sizing:border-box;padding:0 10px;border-radius:8px;border:1px solid #6A889E;background:#16252F;color:#F4F8FA;font-size:15px;flex:1}
+.ph{transition:left .5s ease}
+.ph-hidden{transform:translateY(900px);visibility:hidden}
+.ph-body{transform:rotateY(33deg) rotateX(18deg)}
+.ph-rise{animation:ph-lift 670ms both}
+.ph-rise .ph-body{animation:ph-tilt 820ms linear both}
+.ph-drop{animation:ph-drop 470ms both}
+.ph-drop .ph-body{animation:ph-pocket 440ms cubic-bezier(.11,0,.5,0) both}
+@keyframes ph-lift{0%{transform:translateY(756px);animation-timing-function:cubic-bezier(.25,1,.5,1)}41.8%{transform:translateY(-19px);animation-timing-function:cubic-bezier(.37,0,.63,1)}67.2%{transform:translateY(0);animation-timing-function:cubic-bezier(.5,1,.89,1)}83.6%{transform:translateY(-2.7px);animation-timing-function:cubic-bezier(.11,0,.5,0)}100%{transform:translateY(0)}}
+@keyframes ph-tilt{0%{transform:rotateY(27.00deg) rotateX(28.00deg) rotateZ(12.00deg)}5%{transform:rotateY(30.00deg) rotateX(23.00deg) rotateZ(6.00deg)}10%{transform:rotateY(33.00deg) rotateX(18.00deg) rotateZ(0.00deg)}15%{transform:rotateY(34.50deg) rotateX(15.50deg) rotateZ(-3.00deg)}20%{transform:rotateY(34.50deg) rotateX(15.50deg) rotateZ(-3.00deg)}25%{transform:rotateY(33.75deg) rotateX(16.75deg) rotateZ(-1.50deg)}30%{transform:rotateY(33.00deg) rotateX(18.00deg) rotateZ(0.00deg)}35%{transform:rotateY(32.62deg) rotateX(18.62deg) rotateZ(0.75deg)}40%{transform:rotateY(32.62deg) rotateX(18.62deg) rotateZ(0.75deg)}45%{transform:rotateY(32.81deg) rotateX(18.31deg) rotateZ(0.38deg)}50%{transform:rotateY(33.00deg) rotateX(18.00deg) rotateZ(0.00deg)}55%{transform:rotateY(33.09deg) rotateX(17.84deg) rotateZ(-0.19deg)}60%{transform:rotateY(33.09deg) rotateX(17.84deg) rotateZ(-0.19deg)}65%{transform:rotateY(33.05deg) rotateX(17.92deg) rotateZ(-0.09deg)}70%{transform:rotateY(33.00deg) rotateX(18.00deg) rotateZ(0.00deg)}75%{transform:rotateY(32.98deg) rotateX(18.04deg) rotateZ(0.05deg)}80%{transform:rotateY(32.98deg) rotateX(18.04deg) rotateZ(0.05deg)}85%{transform:rotateY(32.99deg) rotateX(18.02deg) rotateZ(0.02deg)}90%{transform:rotateY(33.00deg) rotateX(18.00deg) rotateZ(0.00deg)}95%{transform:rotateY(33.01deg) rotateX(17.99deg) rotateZ(-0.01deg)}100%{transform:rotateY(33.00deg) rotateX(18.00deg) rotateZ(0.00deg)}}
+@keyframes ph-drop{0%{transform:translateY(0);animation-timing-function:cubic-bezier(.5,1,.89,1)}27.7%{transform:translateY(-13px);animation-timing-function:cubic-bezier(.32,0,.67,0)}100%{transform:translateY(900px);visibility:hidden}}
+@keyframes ph-pocket{from{transform:rotateY(33deg) rotateX(18deg)}to{transform:rotateY(27deg) rotateX(28deg) rotateZ(12deg)}}
+.ph-key{transition:transform 260ms cubic-bezier(.34,1.56,.64,1)}
+.ph-key:active{transform:translateY(1px) scale(.97);transition:transform 80ms cubic-bezier(.5,1,.89,1)}
+@media (prefers-reduced-motion:reduce){.ph{transition:none}.ph-rise,.ph-drop,.ph-rise .ph-body,.ph-drop .ph-body{animation:none}.ph-drop{visibility:hidden}.ph-key,.ph-key:active{transition:none;transform:none}}
+</style>
+</helmet>
+<div style="width:1600px;height:900px;position:relative;overflow:hidden;background:#4E6B7E;color:#F4F8FA;font-family:Inter,system-ui,sans-serif">
+
+  <svg width="1600" height="900" viewBox="0 0 1600 900" style="position:absolute;inset:0" aria-hidden="true">
+    <defs><pattern id="iso" width="80" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 L40 0 L80 20 L40 40 Z" fill="none" stroke="#62829A" stroke-width="1"></path></pattern></defs>
+    <rect width="1600" height="900" fill="url(#iso)"></rect>
+    <image href="/_blob/f66f7bbd97a5e15fb1491b5eacb2864d" width="1600" height="900" preserveAspectRatio="xMidYMid slice" opacity="{{art.day}}" style="transition:opacity .6s"></image>
+    <image href="/_blob/cc239da0d8ed3db914f24f30a412bc59" width="1600" height="900" preserveAspectRatio="xMidYMid slice" opacity="{{art.close}}" style="transition:opacity .6s"></image>
+    <image href="/_blob/9e9eddacded0ae296ec47dac9b890010" width="1600" height="900" preserveAspectRatio="xMidYMid slice" opacity="{{art.night}}" style="transition:opacity .6s"></image>
+    <rect width="1600" height="900" fill="#0A1630" opacity="{{night}}" style="transition:opacity .6s"></rect>
+    <rect width="1600" height="900" fill="#02040A" opacity="{{faultDark}}" style="transition:opacity .3s"></rect>
+  </svg>
+  <div style="position:absolute;left:700px;top:250px;width:60px;height:60px;opacity:{{sparkOp}};pointer-events:none" aria-hidden="true">
+    <svg width="60" height="60" viewBox="0 0 60 60" class="spark"><path d="M30 2 L36 22 L58 18 L40 32 L52 54 L30 40 L10 56 L18 34 L2 24 L24 22 Z" fill="#FFE27A"></path></svg>
+  </div>
+
+  <sc-for list="{{spots}}" as="sp" hint-placeholder-count="3">
+    <button onClick="{{sp.pick}}" aria-label="Place at {{sp.n}}" class="fd" style="position:absolute;left:{{sp.x}};top:{{sp.y}};width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;border:0;background:transparent;cursor:pointer;opacity:{{spotsOp}};pointer-events:{{spotsPe}}">
+      <span class="pulse" style="position:absolute;inset:8px;border-radius:50%;border:3px solid {{sp.c}}"></span>
+      <span style="position:absolute;inset:{{sp.inset}};border-radius:50%;background:{{sp.c}};box-shadow:0 0 0 3px #1F3241"></span>
+      <span style="position:absolute;left:50%;top:60px;transform:translateX(-50%);white-space:nowrap;padding:4px 8px;border-radius:5px;background:#1F3241E6;color:#F4F8FA;font-size:12px;font-weight:600">{{sp.n}}</span>
+    </button>
+  </sc-for>
+
+  <div class="hx gl" style="position:absolute;left:16px;right:16px;top:14px;height:66px;display:flex;align-items:center;gap:12px;padding:0 18px">
+    <div style="display:flex;align-items:center;gap:10px;padding-right:12px">
+      <div style="display:flex;flex-direction:column;gap:3px">
+        <svg width="140" height="30" viewBox="30 224 758 162" fill="#F4F8FA" role="img" aria-label="Energy X"><polygon points="33.742,335.934 33.742,254.997 113.204,254.997 113.204,263.428 43.859,263.428 43.859,290.407 110.306,290.407 110.306,298.838 43.859,298.838 43.859,327.503 114.679,327.503 114.679,335.934"></polygon><polygon points="128.169,335.934 128.169,254.997 138.707,254.997 220.013,323.446 220.119,323.446 220.119,254.997 230.236,254.997 230.236,335.934 219.697,335.934 138.391,266.906 138.286,266.906 138.286,335.934"></polygon><polygon points="250.47,335.934 250.47,254.997 329.931,254.997 329.931,263.428 260.587,263.428 260.587,290.407 327.033,290.407 327.033,298.838 260.587,298.838 260.587,327.503 331.407,327.503 331.407,335.934"></polygon><path d="M345.107 254.997 L399.276 254.997 C407.18 254.997 413.547 255.348 418.377 256.051 C423.208 256.753 426.87 257.965 429.364 259.687 C431.858 261.408 433.544 263.762 434.422 266.748 C435.301 269.734 435.74 273.51 435.74 278.077 L435.74 280.184 C435.74 284.4 435.239 288.027 434.238 291.066 C433.237 294.104 431.314 296.563 428.468 298.443 C425.623 300.322 421.407 301.648 415.822 302.421 L433.421 335.934 L423.304 335.934 L406.073 303.159 C405.371 303.194 404.642 303.211 403.887 303.211 C403.131 303.211 402.35 303.211 401.542 303.211 L355.224 303.211 L355.224 335.934 L345.107 335.934 Z M355.224 294.464 L399.961 294.464 C405.968 294.464 410.702 294.262 414.162 293.858 C417.622 293.454 420.169 292.743 421.802 291.724 C423.436 290.706 424.481 289.265 424.938 287.403 C425.394 285.542 425.623 283.135 425.623 280.184 L425.623 278.077 C425.623 274.739 425.306 272.105 424.674 270.173 C424.042 268.241 422.777 266.818 420.88 265.905 C418.983 264.991 416.155 264.403 412.397 264.139 C408.638 263.876 403.614 263.744 397.326 263.744 L355.224 263.744 Z"></path><path d="M451.495 296.519 L451.495 294.412 C451.495 287.245 451.846 281.23 452.549 276.364 C453.252 271.499 454.463 267.538 456.185 264.482 C457.906 261.426 460.251 259.09 463.219 257.474 C466.188 255.858 469.92 254.76 474.417 254.18 C478.913 253.601 484.323 253.311 490.646 253.311 L510.459 253.311 C518.749 253.311 525.485 253.627 530.667 254.259 C535.848 254.892 539.835 256.104 542.628 257.895 C545.421 259.687 547.344 262.295 548.398 265.72 C549.452 269.145 549.979 273.633 549.979 279.183 L539.862 279.183 C539.862 275.003 539.493 271.745 538.755 269.409 C538.018 267.073 536.63 265.386 534.593 264.35 C532.555 263.314 529.595 262.673 525.714 262.427 C521.832 262.181 516.747 262.058 510.459 262.058 L490.646 262.058 C485.623 262.058 481.39 262.207 477.947 262.506 C474.505 262.804 471.703 263.489 469.543 264.561 C467.382 265.632 465.731 267.327 464.589 269.646 C463.448 271.964 462.666 275.126 462.245 279.131 C461.823 283.135 461.612 288.229 461.612 294.412 L461.612 296.519 C461.612 302.491 461.823 307.444 462.245 311.379 C462.666 315.313 463.448 318.457 464.589 320.811 C465.731 323.165 467.382 324.921 469.543 326.08 C471.703 327.24 474.505 327.995 477.947 328.346 C481.39 328.697 485.623 328.873 490.646 328.873 L513.989 328.873 C519.786 328.873 524.458 328.636 528.006 328.162 C531.554 327.687 534.25 326.669 536.094 325.106 C537.939 323.542 539.177 321.154 539.809 317.939 C540.441 314.725 540.758 310.378 540.758 304.898 L540.758 301.789 L502.028 301.789 L502.028 293.358 L550.875 293.358 L550.875 304.898 C550.875 311.748 550.295 317.316 549.136 321.601 C547.977 325.887 546.018 329.198 543.261 331.534 C540.503 333.87 536.744 335.469 531.984 336.329 C527.224 337.19 521.226 337.62 513.989 337.62 L490.646 337.62 C482.742 337.62 476.243 337.084 471.15 336.013 C466.056 334.942 462.078 332.966 459.215 330.085 C456.352 327.204 454.349 323.059 453.208 317.649 C452.066 312.24 451.495 305.196 451.495 296.519 Z"></path><polygon points="611.736,335.934 611.736,302.21 566.209,254.997 579.698,254.997 616.794,294.622 653.89,254.997 667.38,254.997 621.853,302.21 621.853,335.934"></polygon><path d="M711.053 295.543 L679.16 228.058 L703.167 228.058 L722.991 270.358 L743.043 228.058 L784.389 228.058 L743.973 278.096 L757.26 278.096 L737.363 301.023 L766.518 363.232 L743.041 363.232 L722.005 318.719 L667.336 381.712 L709.658 313.02 L702.768 313.02 Z M745.663 232.199 L709.314 308.879 L717.074 308.879 L697.522 340.612 L748.184 282.237 L735.305 282.237 L775.721 232.199 Z"></path></svg>
+        <div style="font-size:11px;color:#C6D3DC">{{nLive}} live · {{nFunding}} funding</div>
+      </div>
+    </div>
+    <sc-for list="{{res}}" as="r" hint-placeholder-count="5">
+      <div style="display:flex;align-items:center;gap:10px;height:46px;padding:0 13px;border-radius:6px;background:#16252F99;box-shadow:inset 0 0 0 1px #4A667A">
+        <div style="width:10px;height:10px;border-radius:2px;background:{{r.c}}"></div>
+        <div style="display:flex;flex-direction:column">
+          <div style="font-size:10px;color:#C6D3DC;letter-spacing:.8px">{{r.k}}</div>
+          <div style="font-family:Rajdhani;font-weight:700;font-size:21px;line-height:1">{{r.v}} <span style="font-size:13px;color:#C6D3DC">{{r.u}}</span></div>
+        </div>
+      </div>
+    </sc-for>
+    <div style="flex:1"></div>
+    <span style="padding:5px 9px;border-radius:4px;background:#5A4512;color:#FFD983;font-size:11px;font-weight:600;letter-spacing:.8px">SIMULATION</span>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;padding:0 6px">
+      <div style="font-family:Rajdhani;font-weight:700;font-size:28px;line-height:1">{{clock}}</div>
+      <div style="font-size:11px;color:#C6D3DC">Day {{day}} · {{phase}}</div>
+    </div>
+    <button onClick="{{toggle}}" aria-label="{{playLabel}}" style="width:44px;height:44px;border-radius:6px;border:0;background:#3FD0C9;color:#0B151D;font-weight:700;cursor:pointer">{{playIcon}}</button>
+    <sc-for list="{{speeds}}" as="sp" hint-placeholder-count="3">
+      <button onClick="{{sp.pick}}" style="width:46px;height:44px;border-radius:6px;border:1px solid #6A889E;background:{{sp.bg}};color:{{sp.fg}};font-family:Rajdhani;font-weight:700;font-size:16px;cursor:pointer">{{sp.label}}</button>
+    </sc-for>
+  </div>
+
+  <div class="fd" style="position:absolute;left:16px;top:96px;width:340px;display:flex;flex-direction:column;gap:12px;opacity:{{op.hl}};pointer-events:{{pe.hl}}">
+    <div class="hx gl" style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-family:Rajdhani;font-weight:700;font-size:17px;letter-spacing:1px">BATTERY POOL</div>
+        <div style="font-size:11px;color:#C6D3DC">{{poolSpec}}</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:16px">
+        <svg width="124" height="124" viewBox="0 0 132 132" role="img" aria-label="State of charge {{soc}} percent">
+          <circle cx="66" cy="66" r="54" fill="none" stroke="#16252F" stroke-width="12"></circle>
+          <circle cx="66" cy="66" r="54" fill="none" stroke="#6A889E" stroke-width="12" stroke-dasharray="33.9 339.3" transform="rotate(-90 66 66)"></circle>
+          <circle cx="66" cy="66" r="54" fill="none" stroke="#3FD0C9" stroke-width="12" stroke-linecap="round" stroke-dasharray="{{ringDash}}" stroke-dashoffset="-33.9" transform="rotate(-90 66 66)"></circle>
+          <text x="66" y="70" text-anchor="middle" fill="#F4F8FA" font-family="Rajdhani" font-weight="700" font-size="34">{{soc}}%</text>
+          <text x="66" y="90" text-anchor="middle" fill="#C6D3DC" font-family="Inter" font-size="11">SOC</text>
+        </svg>
+        <div style="flex:1;display:flex;flex-direction:column;gap:8px;font-size:13px">
+          <div style="display:flex;justify-content:space-between"><span style="color:#C6D3DC">Indicated</span><span style="font-weight:600">{{stored}} kWh</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#C6D3DC">EAT supply</span><span style="font-weight:600">{{eat}} kWh</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#C6D3DC">PV linked</span><span style="font-weight:600">{{pvSpec}}</span></div>
+          <div style="display:flex;justify-content:space-between"><span style="color:#C6D3DC">Mode</span><span style="font-weight:600;color:{{modeColor}}">{{mode}}</span></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:#C6D3DC"><span>◀ discharge</span><span>{{powerTxt}}</span><span>charge ▶</span></div>
+        <div style="height:12px;border-radius:3px;background:#16252F;position:relative">
+          <div style="position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#C6D3DC"></div>
+          <div style="position:absolute;top:2px;bottom:2px;left:{{pwLeft}};width:{{pwW}};background:{{pwColor}};border-radius:2px"></div>
+        </div>
+      </div>
+    </div>
+    <div class="hx gl" style="padding:14px 18px;display:flex;flex-direction:column;gap:8px">
+      <div style="font-size:11px;color:#C6D3DC;letter-spacing:.8px">TODAY · MWh</div>
+      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+        <sc-for list="{{today}}" as="d" hint-placeholder-count="6">
+          <div style="padding:8px;border-radius:6px;background:#16252F99;display:flex;flex-direction:column;gap:2px">
+            <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#C6D3DC"><span style="width:8px;height:8px;border-radius:2px;background:{{d.c}}"></span>{{d.k}}</div>
+            <div style="font-family:Rajdhani;font-weight:700;font-size:22px;line-height:1.1">{{d.v}}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div class="hx gl" style="padding:12px 18px;display:flex;align-items:center;gap:14px">
+      <div style="width:42px;height:42px;border-radius:50%;background:#2E4A5E;display:flex;align-items:center;justify-content:center;font-family:Rajdhani;font-weight:700;font-size:18px">Ε</div>
+      <div style="flex:1;display:flex;flex-direction:column;gap:2px">
+        <div style="font-size:12px;color:#C6D3DC">Ελένη · renter, apt 4B · reserved energy left</div>
+        <div style="font-family:Rajdhani;font-weight:700;font-size:24px;line-height:1">{{ert}} <span style="font-size:13px;color:#C6D3DC">of {{ertIssued}} kWh · {{eleniTokens}} tokens</span></div>
+      </div>
+    </div>
+    <div class="hx gl" style="padding:12px 18px;display:flex;flex-direction:column;gap:5px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.8px"><span style="color:#A9C8F5">JINIUS API · LAST RESPONSE</span><span style="color:#FFD983">SIMULATED</span></div>
+      <div style="font-family:'JetBrains Mono';font-size:11px;color:{{apiJin.c}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{apiJin.text}}</div>
+      <div style="font-size:13px">EnergyPass reserved · <span style="font-weight:700">{{pack.n}}</span> customers · <span style="font-weight:700">{{pack.mwh}}</span> MWh a month</div>
+    </div>
+  </div>
+
+  <div onMouseMove="{{hover}}" onMouseLeave="{{unhover}}" class="hx gl fd" style="position:absolute;right:16px;top:96px;width:440px;padding:14px 18px;display:flex;flex-direction:column;gap:10px;opacity:{{op.hr}};pointer-events:{{pe.hr}}">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-family:Rajdhani;font-weight:700;font-size:17px;letter-spacing:1px">LAST 24 H</div>
+      <div style="font-size:11px;color:#C6D3DC">{{hoverTime}}</div>
+    </div>
+    <sc-for list="{{charts}}" as="ch" hint-placeholder-count="4">
+      <div style="display:flex;flex-direction:column;gap:4px">
+        <div style="display:flex;justify-content:space-between;align-items:baseline">
+          <div style="font-size:12px;font-weight:600">{{ch.title}}</div>
+          <div style="font-family:Rajdhani;font-weight:700;font-size:16px">{{ch.value}}</div>
+        </div>
+        <svg width="404" height="{{ch.h}}" viewBox="0 0 404 {{ch.h}}" role="img" aria-label="{{ch.title}} over the last 24 hours">
+          <defs><pattern id="ht{{$index}}" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V6" stroke="#F4F8FA" stroke-width="1.5" opacity=".7"></path></pattern></defs>
+          <path d="{{ch.grid}}" stroke="#56738A" stroke-width="1"></path>
+          <path d="{{ch.a1}}" fill="{{ch.c1}}"></path>
+          <path d="{{ch.a2}}" fill="{{ch.c2}}"></path>
+          <path d="{{ch.a3}}" fill="{{ch.c3}}"></path>
+          <path d="{{ch.a4}}" fill="{{ch.c4}}"></path>
+          <path d="{{ch.sep}}" fill="none" stroke="#1F3241" stroke-width="2"></path>
+          <path d="{{ch.line}}" fill="none" stroke="{{ch.lc}}" stroke-width="2" stroke-linejoin="round"></path>
+          <path d="{{ch.lim}}" fill="none" stroke="#F4F8FA" stroke-width="1.5" stroke-dasharray="5 4"></path>
+          <path d="{{ch.cross}}" stroke="#F4F8FA" stroke-width="1" stroke-dasharray="3 3"></path>
+        </svg>
+        <div style="display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11px;color:#C6D3DC">
+          <sc-for list="{{ch.legend}}" as="lg" hint-placeholder-count="2">
+            <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:{{lg.c}}"></span>{{lg.k}}</span>
+          </sc-for>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div class="hx gl fd" style="position:absolute;left:80px;top:200px;width:780px;padding:44px 48px;display:flex;flex-direction:column;gap:24px;opacity:{{op.key}};pointer-events:{{pe.key}}">
+    <svg width="132" height="64" viewBox="0 0 132 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="#FFD27A" stroke-width="8"></circle><circle cx="32" cy="32" r="8" fill="#FFD27A"></circle><path d="M56 32 H126 M104 32 V50 M118 32 V46" stroke="#FFD27A" stroke-width="8" stroke-linecap="round" fill="none"></path></svg>
+    <h1 style="margin:0;font-family:Rajdhani;font-weight:700;font-size:72px;line-height:1">No roof? <span style="color:#FFD27A">Everyone</span> can now invest in solar.</h1>
+    <p style="margin:0;font-size:22px;line-height:1.5;color:#E3ECF2">Renters and apartment owners have a key, but no roof. Energy X opens solar to all of them — and turns wasted sun into stored energy.</p>
+    <div style="display:flex;gap:12px">
+      <div style="flex:1;padding:12px 16px;border-radius:8px;background:#16252F99"><div style="font-size:12px;color:#FFD27A;font-weight:600;letter-spacing:.6px">INCLUSION</div><div style="font-size:16px">Invest from €1, no roof needed</div></div>
+      <div style="flex:1;padding:12px 16px;border-radius:8px;background:#16252F99"><div style="font-size:12px;color:#7FE3DD;font-weight:600;letter-spacing:.6px">EFFICIENCY</div><div style="font-size:16px">Less wasted solar energy</div></div>
+      <div style="flex:1;padding:12px 16px;border-radius:8px;background:#16252F99"><div style="font-size:12px;color:#A9C8F5;font-weight:600;letter-spacing:.6px">CLIMATE</div><div style="font-size:16px">Less CO₂ from evening oil</div></div>
+    </div>
+  </div>
+
+  <div class="hx gl fd" style="position:absolute;left:16px;top:150px;width:700px;padding:22px 26px;display:flex;flex-direction:column;gap:14px;opacity:{{op.waste}};pointer-events:{{pe.waste}}">
+    <div style="font-family:Rajdhani;font-weight:700;font-size:32px;line-height:1.1">Cyprus throws away <span style="color:#FFB59E">almost half</span> of its distributed solar.</div>
+    <div style="display:flex;align-items:flex-end;gap:14px;height:230px;padding-top:10px">
+      <sc-for list="{{wasteBars}}" as="b" hint-placeholder-count="5">
+        <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%">
+          <div style="font-family:Rajdhani;font-weight:700;font-size:24px">{{b.v}}</div>
+          <div style="width:100%;height:{{b.h}};border-radius:4px 4px 0 0;background:{{b.c}}"></div>
+          <div style="font-size:13px;color:#C6D3DC">{{b.y}}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font-size:13px;color:#E3ECF2">Share of distribution-connected renewable energy curtailed · 2025: 306 GWh ≈ 51,000 homes for a year</div>
+    <div style="font-size:11px;color:#C6D3DC">CyprusGrid via pv magazine (2022–2025, Jan–May 2026) · homes: Cyprus Mail</div>
+  </div>
+
+  <div class="hx gl fd" style="position:absolute;right:16px;top:150px;width:620px;padding:20px 24px;display:flex;flex-direction:column;gap:12px;opacity:{{op.waste}};pointer-events:{{pe.waste}}">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div style="font-family:Rajdhani;font-weight:700;font-size:24px">Curtailment right now</div>
+      <div style="font-size:11px;color:#C6D3DC">one 3.6 MW solar park · grid takes at most 1.44 MW · simulated</div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:12px;font-weight:600">Solar output · MW</div><div style="font-family:Rajdhani;font-weight:700;font-size:16px">{{wasteChart.value}}</div></div>
+    <svg width="572" height="90" viewBox="0 0 404 90" preserveAspectRatio="none" role="img" aria-label="Solar output and curtailment over the last 24 hours">
+      <path d="{{wasteChart.grid}}" stroke="#56738A" stroke-width="1"></path>
+      <path d="{{wasteChart.a1}}" fill="#4CC38A"></path>
+      <path d="{{wasteChart.a2}}" fill="#4FC3F7"></path>
+      <path d="{{wasteChart.a3}}" fill="#E0603F"></path>
+      <path d="{{wasteChart.lim}}" fill="none" stroke="#F4F8FA" stroke-width="1.5" stroke-dasharray="5 4"></path>
+    </svg>
+    <div style="display:flex;flex-wrap:wrap;gap:3px 14px;font-size:11px;color:#C6D3DC">
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#4CC38A"></span>fed into the grid</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:#E0603F"></span>curtailed above the grid limit</span>
+      <span style="display:flex;align-items:center;gap:5px"><span style="width:14px;height:0;border-top:2px dashed #F4F8FA"></span>grid limit 1.44 MW</span>
+      <span>last 24 h</span>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <sc-for list="{{wasteNow}}" as="w" hint-placeholder-count="4">
+        <div style="padding:10px 12px;border-radius:6px;background:#16252F99;display:flex;flex-direction:column;gap:2px">
+          <div style="font-size:11px;color:#C6D3DC">{{w.k}}</div>
+          <div style="font-family:Rajdhani;font-weight:700;font-size:28px;line-height:1.1;color:{{w.c}}">{{w.v}}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font-size:11px;color:#C6D3DC">Lost value at the €183/MWh average evening price · CO₂ at ~€49 and 0.65 t per wasted MWh (2025 estimate, pv magazine)</div>
+  </div>
+
+  <div class="hx gl fd" style="position:absolute;right:16px;top:96px;bottom:84px;width:560px;padding:20px 22px;display:flex;flex-direction:column;gap:14px;opacity:{{op.build}};pointer-events:{{pe.build}}">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;align-items:center;gap:10px"><span style="padding:4px 8px;border-radius:4px;background:#DCC8FF;color:#0B151D;font-size:11px;font-weight:700;letter-spacing:.8px">ADMIN</span><div style="font-family:Rajdhani;font-weight:700;font-size:26px">Energy X · new project</div></div>
+      <div style="font-size:12px;color:#C6D3DC">pick a site on the map</div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <label for="atype" style="font-size:13px;color:#C6D3DC;width:100px">Asset</label>
+      <select id="atype" class="sel" value="{{wz.type}}" onChange="{{setType}}">
+        <option value="battery">Battery system</option>
+        <option value="solar">Solar system</option>
+      </select>
+    </div>
+    <sc-if value="{{wz.isBattery}}" hint-placeholder-val="{{ true }}">
+      <div style="display:flex;gap:10px;align-items:center">
+        <label for="acat" style="font-size:13px;color:#C6D3DC;width:100px">Category</label>
+        <select id="acat" class="sel" value="{{wz.cat}}" onChange="{{setCat}}">
+          <option value="B">Category B · next to an existing PV plant</option>
+          <option value="C">Category C · grid-connected, with control building</option>
+        </select>
+      </div>
+    </sc-if>
+    <div style="display:flex;gap:10px;align-items:center">
+      <label for="acap" style="font-size:13px;color:#C6D3DC;width:100px">Capacity</label>
+      <select id="acap" class="sel" value="{{wz.cap}}" onChange="{{setCap}}">
+        <option value="5">5 {{wz.unit}}</option>
+        <option value="10">10 {{wz.unit}}</option>
+        <option value="15">15 {{wz.unit}}</option>
+        <option value="20">20 {{wz.unit}}</option>
+      </select>
+    </div>
+    <div style="padding:14px;border-radius:8px;background:#16252F99;display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:12px;color:#C6D3DC;letter-spacing:.6px">BUILD PREVIEW · {{wz.units}}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;min-height:56px">
+        <sc-if value="{{wz.hasCtrl}}" hint-placeholder-val="{{ false }}">
+          <svg width="52" height="56" viewBox="0 0 52 56" role="img" aria-label="Control building"><path d="M4 22 L26 10 L48 22 L48 52 L4 52 Z" fill="#D9A983"></path><rect x="20" y="36" width="12" height="16" fill="#7A5236"></rect><path d="M26 10 V2" stroke="#F4F8FA" stroke-width="2"></path></svg>
+        </sc-if>
+        <sc-for list="{{wz.blocks}}" as="bk" hint-placeholder-count="2">
+          <svg width="52" height="40" viewBox="0 0 52 40" role="img" aria-label="{{bk.label}}"><rect x="2" y="8" width="48" height="30" rx="2" fill="{{bk.fill}}"></rect><path d="{{bk.mark}}" stroke="{{bk.stroke}}" stroke-width="2" fill="none"></path></svg>
+        </sc-for>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:#C6D3DC">Site</span><span style="font-weight:600">{{wz.siteName}}</span></div>
+      <div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:#C6D3DC">Funding goal (1 token = €1)</span><span style="font-weight:600">€{{wz.goal}}</span></div>
+      <div style="font-size:12px;color:#C6D3DC">Goal = capacity × cost per {{wz.unit}} · €1M per 5 MWh container (estimate: €0.8M build + €0.2M planning and reserve)</div>
+    </div>
+    <button onClick="{{launch}}" style="height:52px;border-radius:8px;border:0;background:{{wz.launchBg}};color:#0B151D;font-weight:700;font-size:16px;cursor:pointer">{{wz.launchLabel}}</button>
+    <div style="font-family:'JetBrains Mono';font-size:12px;color:#C6D3DC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{launchNote}}</div>
+  </div>
+
+  <div class="hx gl fd" style="position:absolute;right:16px;top:96px;bottom:84px;width:740px;padding:20px 22px;display:flex;flex-direction:column;gap:12px;opacity:{{op.fund}};pointer-events:{{pe.fund}}">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;align-items:center;gap:10px"><span style="padding:4px 8px;border-radius:4px;background:#7FE3DD;color:#0B151D;font-size:11px;font-weight:700;letter-spacing:.8px">PUBLIC</span><div style="font-family:Rajdhani;font-weight:700;font-size:26px">{{fp.name}}</div></div>
+      <div style="font-size:12px;color:#C6D3DC">ERC-1155 · {{fp.id}}</div>
+    </div>
+    <div style="font-size:13px;color:#C6D3DC">{{fp.meta}} · project page, visible to everyone</div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div style="font-family:Rajdhani;font-weight:700;font-size:56px;line-height:1;color:#7FE3DD">{{fp.pct}}%</div>
+      <div style="font-size:15px;color:#E3ECF2">€{{fp.raised}} of €{{fp.goal}} · {{fp.holders}} holders</div>
+    </div>
+    <div style="height:18px;border-radius:9px;background:#16252F;overflow:hidden"><div style="height:100%;width:{{fp.pctW}};background:#3FD0C9;transition:width .4s"></div></div>
+    <div style="font-size:13px;font-weight:600;color:{{fp.stColor}}">{{fp.status}}</div>
+    <div style="padding:10px 12px;border-radius:8px;background:#16252F99;display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.8px"><span style="color:#7FE3DD">BANK OF CYPRUS API · LAST RESPONSE</span><span style="color:#FFD983">SIMULATED</span></div>
+      <div style="font-family:'JetBrains Mono';font-size:12px;color:{{apiBoc.c}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{apiBoc.text}}</div>
+    </div>
+    <div style="font-size:12px;color:#C6D3DC;letter-spacing:.6px">LIVE PURCHASES · CITIZENS, COMPANIES, INSTITUTIONS · EACH ON CHAIN</div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:6px;overflow:hidden">
+      <sc-for list="{{feed}}" as="f" hint-placeholder-count="8">
+        <div style="display:grid;grid-template-columns:minmax(0,1fr) 90px 110px 130px;gap:10px;align-items:center;padding:8px 10px;border-radius:6px;background:#16252F99;font-size:13px">
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{f.who}}</div>
+          <div style="font-size:11px;color:{{f.tc}}">{{f.type}}</div>
+          <div style="text-align:right;font-weight:600">€{{f.amt}}</div>
+          <div style="text-align:right;font-family:'JetBrains Mono';font-size:11px;color:#C6D3DC">#{{f.block}} {{f.hash}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div class="hx gl fd" style="position:absolute;left:380px;right:470px;bottom:90px;padding:22px 28px;display:flex;flex-direction:column;gap:8px;opacity:{{op.night}};pointer-events:{{pe.night}}">
+    <div style="font-family:Rajdhani;font-weight:700;font-size:34px;line-height:1.1">After sunset, stored solar powers <span style="color:#A9C8F5">homes</span>.</div>
+    <div style="font-size:16px;color:#E3ECF2">Homes and businesses reserve energy packages on Jinius and pay the current market price only for what they use. Ελένη’s reservation goes down only by what she consumes; whatever is left is exported to the grid market.</div>
+  </div>
+
+  <div class="hx gl fd" style="position:absolute;left:380px;right:470px;bottom:90px;padding:22px 28px;display:flex;flex-direction:column;gap:12px;opacity:{{op.city}};pointer-events:{{pe.city}}">
+    <div style="font-family:Rajdhani;font-weight:700;font-size:34px;line-height:1.1"><span style="font-size:18px;color:#FFD983;letter-spacing:1px">BONUS · </span>Smart City Nicosia: streetlights on <span style="color:#FFD27A">only where needed</span>.</div>
+    <div style="font-size:16px;color:#E3ECF2">Energy X supplies the streetlights from storage and switches them dynamically — saving power and CO₂.</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+      <div style="padding:10px 12px;border-radius:6px;background:#16252F99"><div style="font-size:11px;color:#C6D3DC">Lights on now</div><div style="font-family:Rajdhani;font-weight:700;font-size:26px">{{city.on}}%</div></div>
+      <div style="padding:10px 12px;border-radius:6px;background:#16252F99"><div style="font-size:11px;color:#C6D3DC">Streetlight load now</div><div style="font-family:Rajdhani;font-weight:700;font-size:26px">{{city.load}} <span style="font-size:13px;color:#C6D3DC">kW</span></div></div>
+      <div style="padding:10px 12px;border-radius:6px;background:#16252F99"><div style="font-size:11px;color:#C6D3DC">Saved today vs always-on</div><div style="font-family:Rajdhani;font-weight:700;font-size:26px">{{city.saved}} <span style="font-size:13px;color:#C6D3DC">kWh</span></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+      <div style="padding:10px 12px;border-radius:6px;background:#2E4A5E"><div style="font-size:11px;color:#C6D3DC">City saves per year · this district</div><div style="font-family:Rajdhani;font-weight:700;font-size:26px;color:#FFD27A">{{city.yrMWh}} <span style="font-size:13px;color:#C6D3DC">MWh</span></div></div>
+      <div style="padding:10px 12px;border-radius:6px;background:#2E4A5E"><div style="font-size:11px;color:#C6D3DC">Cost saved per year · at €183/MWh</div><div style="font-family:Rajdhani;font-weight:700;font-size:26px;color:#FFD27A">€{{city.yrEur}}</div></div>
+      <div style="padding:10px 12px;border-radius:6px;background:#2E4A5E"><div style="font-size:11px;color:#C6D3DC">CO₂ avoided per year · 0.65 t/MWh</div><div style="font-family:Rajdhani;font-weight:700;font-size:26px;color:#FFD27A">{{city.yrCo2}} <span style="font-size:13px;color:#C6D3DC">t</span></div></div>
+    </div>
+    <div style="font-size:11px;color:#C6D3DC">Modelled district of 120 kW streetlights · presence profile modelled · real data via Nicosia IOC once access is confirmed · yearly figure = today × 365</div>
+  </div>
+
+  <div class="hx gl fd" style="position:absolute;left:380px;right:470px;bottom:90px;padding:22px 28px;display:flex;flex-direction:column;gap:12px;opacity:{{op.grid}};pointer-events:{{pe.grid}}">
+    <div style="font-family:Rajdhani;font-weight:700;font-size:34px;line-height:1.1"><span style="font-size:18px;color:#FFD983;letter-spacing:1px">BONUS · </span>Blackout? Batteries restore supply <span style="color:#7FE3DD">in seconds</span>.</div>
+    <div style="font-size:16px;color:#E3ECF2">The grid operator can call on Energy X batteries when a line or plant fails — more resilience for Cyprus when energy supply routes are at risk.</div>
+    <div style="display:flex;gap:12px;align-items:center">
+      <button onClick="{{triggerFault}}" style="height:48px;padding:0 18px;border-radius:8px;border:0;background:{{bo.btnBg}};color:#0B151D;font-weight:700;font-size:15px;cursor:pointer">{{bo.btn}}</button>
+      <div style="flex:1;padding:10px 14px;border-radius:6px;background:#16252F99;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-weight:700;color:{{bo.color}}">{{bo.status}}</span>
+        <span style="font-size:13px;color:#C6D3DC">{{bo.detail}}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="hx fd" style="position:absolute;left:16px;right:16px;top:96px;bottom:84px;background:#1F3241;box-shadow:inset 0 0 0 1px #56738A;padding:22px 26px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,0.9fr);gap:20px;opacity:{{op.ledger}};pointer-events:{{pe.ledger}}">
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+      <div style="font-family:Rajdhani;font-weight:700;font-size:24px">What the battery earned · live</div>
+      <div style="font-size:12px;color:#C6D3DC">From the running simulation · {{inc.period}} · costs pro rata from the conservative plan</div>
+      <sc-for list="{{inc.rows}}" as="r" hint-placeholder-count="9">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;padding:7px 10px;border-radius:6px;background:{{r.bg}};font-size:14px">
+          <span style="color:{{r.kc}}">{{r.k}}</span><span style="font-family:Rajdhani;font-weight:700;font-size:{{r.fs}};color:{{r.vc}}">{{r.v}}</span>
+        </div>
+      </sc-for>
+      <div style="padding:10px 12px;border-radius:6px;background:#2E4A5E;display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:14px">Ελένη’s share · {{eleniTokens}} tokens</span><span style="font-family:Rajdhani;font-weight:700;font-size:24px;color:#FFD27A">€{{inc.eleni}}</span>
+      </div>
+      <div style="font-size:11px;color:#C6D3DC">{{inc.note}}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+      <div style="font-family:Rajdhani;font-weight:700;font-size:24px">Per container per year · central plan</div>
+      <div style="font-size:12px;color:#C6D3DC">Research-based estimate · 250 + 50 full cycles a year · 20-year life</div>
+      <sc-for list="{{plan}}" as="p" hint-placeholder-count="10">
+        <div style="display:flex;justify-content:space-between;align-items:baseline;padding:7px 10px;border-radius:6px;background:{{p.bg}};font-size:14px">
+          <span style="color:#E3ECF2">{{p.k}}</span><span style="font-family:Rajdhani;font-weight:700;font-size:{{p.fs}};color:{{p.c}}">{{p.v}}</span>
+        </div>
+      </sc-for>
+      <div style="font-size:12px;color:#E3ECF2">Energy X takes its 8% revenue share only above a 5% investor IRR.</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+      <div style="font-family:Rajdhani;font-weight:700;font-size:24px">Proof on chain</div>
+      <sc-for list="{{chain}}" as="c" hint-placeholder-count="5">
+        <div style="padding:7px 10px;border-radius:6px;background:#16252F;display:flex;flex-direction:column;gap:2px">
+          <div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:600;color:{{c.color}}">{{c.type}}</span><span style="font-family:'JetBrains Mono';font-size:11px;color:#C6D3DC">#{{c.block}}</span></div>
+          <div style="font-size:12px;color:#E3ECF2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{c.text}}</div>
+          <div style="font-family:'JetBrains Mono';font-size:11px;color:#9FB6C6">{{c.hash}}</div>
+        </div>
+      </sc-for>
+      <sc-for list="{{checks}}" as="k" hint-placeholder-count="3">
+        <div style="padding:7px 10px;border-radius:6px;background:#16252F;display:flex;justify-content:space-between;font-size:13px"><span>{{k.label}}</span><span style="font-weight:700;color:{{k.color}}">{{k.state}}</span></div>
+      </sc-for>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <sc-for list="{{providers}}" as="p" hint-placeholder-count="5">
+          <span style="padding:3px 7px;border-radius:4px;font-size:11px;background:#3C2E5A;color:#DCC8FF">{{p.name}} · {{p.status}}</span>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div class="hx fd" style="position:absolute;left:16px;right:16px;top:96px;bottom:84px;background:#1F3241;box-shadow:inset 0 0 0 1px #56738A;padding:84px 30px 24px;display:flex;flex-direction:column;gap:18px;opacity:{{op.biz}};pointer-events:{{pe.biz}}">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div style="font-family:Rajdhani;font-weight:700;font-size:40px;line-height:1">How the money flows <span style="color:#7FE3DD">· per container per year</span></div>
+      <div style="font-size:13px;color:#C6D3DC">central case · research-based estimate</div>
+    </div>
+    <div style="display:grid;grid-template-columns:minmax(0,1fr) 90px minmax(0,1.1fr) 90px minmax(0,1fr);align-items:center;gap:0">
+      <div style="padding:20px;border-radius:12px;background:#16252F;box-shadow:inset 0 0 0 2px #7FE3DD;display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:12px;color:#7FE3DD;font-weight:700;letter-spacing:.8px">INVESTORS</div>
+        <div style="font-family:Rajdhani;font-weight:700;font-size:28px;line-height:1">SolarShares</div>
+        <div style="font-size:14px;color:#E3ECF2">€1 tokens on Jinius · next: Energy X Fund across many batteries</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div style="font-family:Rajdhani;font-weight:700;font-size:20px;color:#7FE3DD">€1M</div>
+        <svg width="80" height="20" viewBox="0 0 80 20" aria-hidden="true"><path d="M2 10H70M62 3L74 10L62 17" stroke="#7FE3DD" stroke-width="3" fill="none"></path></svg>
+        <svg width="80" height="20" viewBox="0 0 80 20" aria-hidden="true"><path d="M78 10H10M18 3L6 10L18 17" stroke="#FFD27A" stroke-width="3" fill="none"></path></svg>
+        <div style="font-family:Rajdhani;font-weight:700;font-size:20px;color:#FFD27A">€98k</div>
+      </div>
+      <div style="padding:22px;border-radius:12px;background:#2E4A5E;display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center">
+        <svg width="120" height="56" viewBox="0 0 120 56" aria-hidden="true"><rect x="4" y="10" width="112" height="42" rx="3" fill="#DCE5EA"></rect><path d="M18 20H102M18 30H102M18 40H102" stroke="#1FA8A0" stroke-width="3"></path><path d="M60 0 L52 12 H60 L56 22" stroke="#FFD27A" stroke-width="3" fill="none"></path></svg>
+        <div style="font-family:Rajdhani;font-weight:700;font-size:28px;line-height:1">5 MWh battery</div>
+        <div style="font-size:14px;color:#E3ECF2">stores wasted solar · sells 1,094 MWh</div>
+        <div style="font-family:Rajdhani;font-weight:700;font-size:36px;color:#7FE3DD">€200k revenue</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px">
+        <div style="font-family:Rajdhani;font-weight:700;font-size:20px;color:#A9C8F5">energy</div>
+        <svg width="80" height="20" viewBox="0 0 80 20" aria-hidden="true"><path d="M2 10H70M62 3L74 10L62 17" stroke="#A9C8F5" stroke-width="3" fill="none"></path></svg>
+        <svg width="80" height="20" viewBox="0 0 80 20" aria-hidden="true"><path d="M78 10H10M18 3L6 10L18 17" stroke="#7FE3DD" stroke-width="3" fill="none"></path></svg>
+        <div style="font-family:Rajdhani;font-weight:700;font-size:20px;color:#7FE3DD">€183/MWh</div>
+      </div>
+      <div style="padding:20px;border-radius:12px;background:#16252F;box-shadow:inset 0 0 0 2px #A9C8F5;display:flex;flex-direction:column;gap:6px">
+        <div style="font-size:12px;color:#A9C8F5;font-weight:700;letter-spacing:.8px">BUYERS</div>
+        <div style="font-family:Rajdhani;font-weight:700;font-size:28px;line-height:1">EnergyPass</div>
+        <div style="font-size:14px;color:#E3ECF2">homes, businesses, the city · market price for what they use · rest exported to the grid</div>
+      </div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px">
+      <sc-for list="{{market}}" as="m" hint-placeholder-count="4">
+        <div style="padding:16px 18px;border-radius:10px;background:#16252F;display:flex;flex-direction:column;gap:4px">
+          <div style="font-family:Rajdhani;font-weight:700;font-size:38px;line-height:1;color:{{m.c}}">{{m.v}}</div>
+          <div style="font-size:14px">{{m.k}}</div>
+          <div style="font-size:11px;color:#C6D3DC">{{m.s}}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div class="hx gl fd" style="position:absolute;left:120px;right:120px;bottom:100px;padding:28px 36px;display:flex;flex-direction:column;gap:18px;opacity:{{op.road}};pointer-events:{{pe.road}}">
+    <div style="font-family:Rajdhani;font-weight:700;font-size:40px;line-height:1">Roadmap</div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px">
+      <sc-for list="{{road}}" as="r" hint-placeholder-count="7">
+        <div style="padding:12px;border-radius:8px;background:#16252F;box-shadow:inset 0 3px 0 {{r.c}};display:flex;flex-direction:column;gap:6px">
+          <div style="font-family:Rajdhani;font-weight:700;font-size:22px;color:{{r.c}}">{{r.n}}</div>
+          <div style="font-size:14px;line-height:1.3">{{r.t}}</div>
+        </div>
+      </sc-for>
+    </div>
+    <div style="font-size:12px;color:#C6D3DC">No dates yet · licences: Category B then C storage, EnergyPass supply or partner licence, licensed partner for tokens and their secondary market</div>
+  </div>
+
+  <div class="hx gl fd" style="position:absolute;left:200px;right:200px;bottom:100px;padding:30px 40px;display:flex;flex-direction:column;gap:18px;opacity:{{op.close}};pointer-events:{{pe.close}}">
+    <div style="font-family:Rajdhani;font-weight:700;font-size:58px;line-height:1">Energy X is the key to <span style="color:#7FE3DD">Cyprus’s</span> energy problems.</div>
+    <div style="display:flex;gap:14px">
+      <div style="flex:1;padding:12px 16px;border-radius:8px;background:#16252F99"><div style="font-size:12px;color:#FFB59E;font-weight:600;letter-spacing:.6px">CURTAILMENT</div><div style="font-size:17px">Surplus stored, not wasted</div></div>
+      <div style="flex:1;padding:12px 16px;border-radius:8px;background:#16252F99"><div style="font-size:12px;color:#A9C8F5;font-weight:600;letter-spacing:.6px">HIGH PRICES</div><div style="font-size:17px">Solar energy after sunset</div></div>
+      <div style="flex:1;padding:12px 16px;border-radius:8px;background:#16252F99"><div style="font-size:12px;color:#7FE3DD;font-weight:600;letter-spacing:.6px">CO₂</div><div style="font-size:17px">Less fossil generation at night</div></div>
+    </div>
+    <div style="font-size:18px;color:#E3ECF2">I still don’t own a roof. But now I own a piece of a battery.</div>
+  </div>
+
+  <div class="ph {{ph.cls}}" role="dialog" aria-label="Phone mockup with two simulated apps" onKeyDown="{{ph.onKey}}" style="position:absolute;left:{{ph.left}};bottom:100px;width:366px;height:680px;perspective:1900px;pointer-events:{{ph.pe}}">
+    <div class="ph-body" style="position:absolute;inset:0;transform-style:preserve-3d">
+      <sc-for list="{{ph.layers}}" as="ly" hint-placeholder-count="0">
+        <div aria-hidden="true" style="position:absolute;inset:0;border-radius:56px;background:{{ly.c}};transform:translateZ({{ly.z}})"></div>
+      </sc-for>
+      <div style="position:absolute;inset:0;border-radius:56px;background:#0B1218;box-shadow:inset 0 0 0 2px #4A5C6A;padding:13px;box-sizing:border-box">
+        <div style="width:100%;height:100%;border-radius:44px;overflow:hidden;background:#F4F6F8;color:#14212B;display:flex;flex-direction:column">
+
+          <sc-if value="{{ph.isHome}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;background:#14212B;color:#F4F8FA;display:flex;flex-direction:column;gap:24px;padding:30px 22px 14px">
+              <div style="display:flex;flex-direction:column;gap:4px">
+                <div style="font-family:Rajdhani;font-weight:700;font-size:28px;line-height:1.1">Ελένη’s phone</div>
+                <div style="font-size:12px;color:#C6D3DC">Two mock apps · real buttons · simulated</div>
+              </div>
+              <div style="display:flex;gap:22px">
+                <button class="ph-key" onClick="{{ph.openBoc}}" aria-label="Open the BoC-style investing mock app" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:#F4F8FA;cursor:pointer">
+                  <span style="width:84px;height:84px;border-radius:22px;background:#0E6B5A;display:flex;align-items:center;justify-content:center;font-family:Rajdhani;font-weight:700;font-size:28px">BoC</span>
+                  <span style="font-size:13px;font-weight:600">Invest · mock</span>
+                </button>
+                <button class="ph-key" onClick="{{ph.openJin}}" aria-label="Open the Jinius-style marketplace mock app" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:#F4F8FA;cursor:pointer">
+                  <span style="width:84px;height:84px;border-radius:22px;background:#1F6FD1;display:flex;align-items:center;justify-content:center;font-family:Rajdhani;font-weight:700;font-size:28px">Jinius</span>
+                  <span style="font-size:13px;font-weight:600">Market · mock</span>
+                </button>
+              </div>
+              <div style="flex:1"></div>
+              <div style="font-size:11px;line-height:1.4;color:#9FB6C6">Mock apps. Every tap sends a request to the Bank of Cyprus or Jinius API, and the response updates the Energy X app. Simulated in this demo.</div>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ph.isBoc}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:22px 16px 10px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="font-size:19px;font-weight:700;color:#0E6B5A">BoC-style investing</div>
+                <span style="padding:3px 7px;border-radius:4px;background:#5A4512;color:#FFD983;font-size:10px;font-weight:700;letter-spacing:.6px">SIMULATED</span>
+              </div>
+              <div style="font-size:11px;color:#56738A">Mock app · requests go to the Bank of Cyprus API · Ελένη (demo)</div>
+              <div style="padding:12px 14px;border-radius:12px;background:#FFFFFF;box-shadow:0 0 0 1px #D5DEE4;display:flex;flex-direction:column;gap:8px">
+                <div style="font-size:15px;font-weight:700;line-height:1.25">{{fp.name}}</div>
+                <div style="font-size:12px;color:#56738A">Energy X project token · €1 each · {{fp.id}}</div>
+                <div style="height:10px;border-radius:5px;background:#E3ECF2;overflow:hidden"><div style="height:100%;width:{{fp.pctW}};background:#0E6B5A;transition:width .4s"></div></div>
+                <div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:700">{{fp.pct}}% funded</span><span style="color:#56738A">€{{fp.raised}} of €{{fp.goal}}</span></div>
+              </div>
+              <div style="font-size:12px;font-weight:700">Amount</div>
+              <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+                <sc-for list="{{ph.amounts}}" as="a" hint-placeholder-count="3">
+                  <button class="ph-key" onClick="{{a.pick}}" style="height:46px;border-radius:10px;border:1px solid #0E6B5A;background:{{a.bg}};color:{{a.fg}};font-weight:700;font-size:15px;cursor:pointer">{{a.label}}</button>
+                </sc-for>
+              </div>
+              <button class="ph-key" onClick="{{ph.invest}}" style="height:54px;border-radius:12px;border:0;background:{{ph.investBg}};color:#FFFFFF;font-weight:700;font-size:17px;cursor:pointer">{{ph.investLabel}}</button>
+              <sc-if value="{{ph.hasCon}}" hint-placeholder-val="{{ false }}">
+                <div style="padding:10px 12px;border-radius:10px;background:#E5F4EE;display:flex;flex-direction:column;gap:2px">
+                  <div style="font-size:14px;font-weight:700;color:#0E6B5A">{{ph.con.head}}</div>
+                  <div style="font-size:12px;color:#2E4A5E">{{ph.con.note}}</div>
+                </div>
+              </sc-if>
+            </div>
+          </sc-if>
+
+          <sc-if value="{{ph.isJin}}" hint-placeholder-val="{{ false }}">
+            <div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:9px;padding:22px 16px 10px">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div style="font-size:19px;font-weight:700;color:#1F6FD1">Jinius-style market</div>
+                <span style="padding:3px 7px;border-radius:4px;background:#5A4512;color:#FFD983;font-size:10px;font-weight:700;letter-spacing:.6px">SIMULATED</span>
+              </div>
+              <div style="font-size:11px;color:#56738A">Mock app · requests go to the Jinius API · Energy X EnergyPass</div>
+              <sc-for list="{{ph.offers}}" as="o" hint-placeholder-count="3">
+                <div style="padding:10px 12px;border-radius:12px;background:#FFFFFF;box-shadow:0 0 0 1px #D5DEE4;display:flex;flex-direction:column;gap:5px">
+                  <div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:15px;font-weight:700">{{o.name}}</span><span style="font-size:12px;font-weight:700;color:#1F6FD1">{{o.tag}}</span></div>
+                  <div style="font-size:12px;color:#2E4A5E">{{o.what}}</div>
+                  <div style="font-size:11px;color:#56738A">€0 now · market price for what you use · unused part refundable</div>
+                  <button class="ph-key" onClick="{{o.go}}" style="height:44px;border-radius:10px;border:0;background:{{o.bg}};color:#FFFFFF;font-weight:700;font-size:15px;cursor:pointer">{{o.btn}}</button>
+                </div>
+              </sc-for>
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:#56738A">Your reserved energy</span><span style="font-weight:700">{{ert}} kWh</span></div>
+            </div>
+          </sc-if>
+
+          <div style="padding:7px 14px;background:#14212B;color:{{ph.logColor}};font-family:'JetBrains Mono';font-size:10px;line-height:1.45">
+            <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ph.log1}}</div>
+            <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9FB6C6">{{ph.log2}}</div>
+          </div>
+          <div style="display:flex;gap:8px;padding:8px 16px 14px;background:#14212B">
+            <button class="ph-key" onClick="{{ph.home}}" style="flex:1;height:44px;border-radius:22px;border:1px solid #6A889E;background:transparent;color:#F4F8FA;font-weight:600;font-size:13px;cursor:pointer">Home</button>
+            <button class="ph-key" onClick="{{ph.close}}" style="flex:1;height:44px;border-radius:22px;border:1px solid #6A889E;background:transparent;color:#F4F8FA;font-weight:600;font-size:13px;cursor:pointer">Put away</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hx gl" style="position:absolute;left:16px;right:16px;bottom:14px;height:56px;display:flex;align-items:center;gap:12px;padding:0 18px">
+    <sc-if value="{{notFree}}" hint-placeholder-val="{{ true }}">
+      <div style="font-family:Rajdhani;font-weight:700;font-size:14px;letter-spacing:1px;color:#FFD983">LEDGER</div>
+      <div style="flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{lastEvent}}</div>
+    </sc-if>
+    <sc-if value="{{isFree}}" hint-placeholder-val="{{ false }}">
+      <div style="flex:1;min-width:0;display:flex;align-items:center;gap:14px">
+        <sc-for list="{{freeGroups}}" as="g" hint-placeholder-count="3">
+          <div style="display:flex;align-items:center;gap:6px">
+            <span style="font-size:11px;font-weight:700;letter-spacing:.8px;color:{{g.c}}">{{g.name}}</span>
+            <sc-for list="{{g.btns}}" as="fb" hint-placeholder-count="3">
+              <button onClick="{{fb.go}}" style="height:40px;padding:0 10px;border-radius:6px;border:1px solid #6A889E;background:{{fb.bg}};color:{{fb.fg}};font-weight:600;font-size:13px;cursor:pointer">{{fb.label}}</button>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+    <button onClick="{{prev}}" aria-label="Previous slide" style="width:44px;height:44px;border-radius:6px;border:1px solid #6A889E;background:transparent;color:#F4F8FA;font-size:18px;font-weight:700;cursor:pointer">‹</button>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:4px;width:240px">
+      <div style="font-size:13px;font-weight:600">{{slideLabel}}</div>
+      <div style="display:flex;gap:4px">
+        <sc-for list="{{dots}}" as="dt" hint-placeholder-count="10">
+          <button onClick="{{dt.go}}" aria-label="{{dt.label}}" style="width:20px;height:22px;padding:0;border:0;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center"><span style="width:{{dt.w}};height:8px;border-radius:4px;background:{{dt.c}}"></span></button>
+        </sc-for>
+      </div>
+    </div>
+    <button onClick="{{next}}" aria-label="Next slide" style="width:44px;height:44px;border-radius:6px;border:0;background:#3FD0C9;color:#0B151D;font-size:18px;font-weight:700;cursor:pointer">›</button>
+    <button onClick="{{reset}}" style="height:44px;padding:0 12px;border-radius:6px;border:1px solid #6A889E;background:transparent;color:#C6D3DC;cursor:pointer">Reset</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"startSlide":{"editor":"int","default":1,"min":1,"max":11},"batteryCostEurPerMWh":{"editor":"int","default":200000,"min":1000,"section":"Placeholders — replace with real figures"},"solarCostEurPerMWp":{"editor":"int","default":500000,"min":1000,"section":"Placeholders — replace with real figures"},"$preview":{"width":1600,"height":900}}'>
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = this.fresh(); }
+  cues() {
+    return [
+      { id: 'key', t: 'Solar for everyone', cam: 'close on an apartment block, empty roof highlighted', tod: 'evening', win: [18, 19.75], hl: 0, hr: 0 },
+      { id: 'waste', t: 'Wasted sun', cam: 'pull back over the PV plants, export blocked', tod: 'midday', win: [11, 13.5], hl: 0, hr: 0 },
+      { id: 'fund', t: 'Crowdfunding', cam: 'close on the new site', tod: 'afternoon', win: [12.5, 16.5], hl: 0, hr: 0 },
+      { id: 'night', t: 'Pool and delivery', cam: 'Nicosia street to Ελένη’s building', tod: 'night', win: [19.5, 23.5], hl: 1, hr: 1 },
+      { id: 'ledger', t: 'Ledger', cam: 'slow orbit of the battery, dimmed', tod: 'any', win: null, hl: 0, hr: 0 },
+      { id: 'city', t: 'Smart City (bonus)', cam: 'low along a Nicosia street, lights switching', tod: 'night', win: [19.5, 23.5], hl: 0, hr: 0 },
+      { id: 'grid', t: 'Grid resilience (bonus)', cam: 'power line near a substation, then wide over the city', tod: 'night', win: [19.5, 23.5], hl: 0, hr: 0 },
+      { id: 'biz', t: 'Business model', cam: 'slow pan over the build-out', tod: 'any', win: null, hl: 0, hr: 0 },
+      { id: 'road', t: 'Roadmap', cam: 'pull back from Cyprus to a globe', tod: 'any', win: null, hl: 0, hr: 0 },
+      { id: 'close', t: 'The key to Cyprus', cam: 'zoom out to the whole island, south-coast build-out', tod: 'night', win: [20, 23.75], hl: 0, hr: 0 }
+    ];
+  }
+  spotsFor(type, cat) {
+    if (type === 'solar') return [{ n: 'Free land 1', x: 480, y: 560 }, { n: 'Free land 2', x: 760, y: 300 }, { n: 'Free land 3', x: 900, y: 640 }];
+    if (cat === 'B') return [{ n: 'Next to PV plant 1', x: 520, y: 300 }, { n: 'Next to PV plant 2', x: 690, y: 540 }, { n: 'Next to PV plant 3', x: 900, y: 400 }];
+    return [{ n: 'Grid node A', x: 600, y: 420 }, { n: 'Grid node B', x: 840, y: 620 }, { n: 'Free site', x: 920, y: 250 }];
+  }
+  fresh() {
+    let s = { mode: 'story', panel: null, slide: 0, t: 24, day: 0, S: 0, dd: 0, du: 0, da: 0, ds: 0, gainTot: 0, delTot: 0, lightSaved: 0, lightNow: 0, lightOn: 0,
+      ert: 0, ertIssued: 0, ertUsed: 0, packWh: 0, packN: 0, packSeeded: false, dp: 0, dx: 0, dl: 0, api: { boc: null, jin: null }, hist: [], cur: { A: 0, inp: 0, gain: 0, L: 0, H: 0, G: 0, un: 0 }, playing: true, speed: 4, ff: false, hov: -1,
+      bo: { phase: 'none', n: 0, grid: 0 }, last: 'Run started · pool at protected floor', events: [], chain: [], seq: 0, prevHash: '0'.repeat(64), hourBuf: [],
+      projects: [], phone: { phase: 'hidden', app: 'home', amt: 250, busy: false, n: 0, cons: [], orders: [], log: { l1: 'No request sent yet', l2: 'Requests go to the Bank of Cyprus and Jinius APIs', ok: true } },
+      focus: null, wiz: { type: 'battery', cat: 'B', cap: 5, site: -1 }, launchNote: 'Launching writes a ProjectCreated record to the chain.', rng: 20261128, eleniTokens: 0, rev: 0, cTicks: 0, slideTicks: 0 };
+    s = this.record(s, 'Genesis', 'Energy X audit chain started', '#C6D3DC');
+    s = this.run(s, 96 + 72);
+    const st = Math.max(1, Math.min(11, this.props.startSlide ?? 1)), fi = this.cues().findIndex(q => q.id === 'fund');
+    if (st === 11) { s.mode = 'free'; s.slide = 9; } else s.slide = st - 1;
+    if (s.mode === 'free' || s.slide > fi) s = this.finishFunding(s); else if (s.slide === fi) s = this.ensureFocus(s);
+    const id0 = s.mode === 'free' ? '' : this.cues()[s.slide].id;
+    if (id0 === 'fund' || id0 === 'night') s.phone = Object.assign({}, s.phone, { phase: 'open', app: id0 === 'fund' ? 'home' : 'jinius' });
+    return s;
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => {
+      const s = this.state;
+      if (!s.playing) return;
+      const n = s.bo.phase === 'fault' ? 0 : (s.bo.phase === 'restore' ? 1 : (s.ff ? 12 : s.speed));
+      let ns = this.blackoutStep(this.run(s, n));
+      ns = this.packCrowd(this.fund(ns));
+      ns.slideTicks = (ns.slideTicks || 0) + 1;
+      this.setState(ns);
+    }, 450);
+  }
+  componentWillUnmount() { clearInterval(this.timer); this.gone = true; }
+  rand(s) { s.rng = (s.rng + 0x6D2B79F5) >>> 0; let t = s.rng; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  sha(msg) {
+    const r = (x, n) => (x >>> n) | (x << (32 - n)); const pr = []; for (let n = 2; pr.length < 64; n++) { if (pr.every(p => n % p)) pr.push(n); }
+    const fr = (x) => ((x - Math.floor(x)) * 4294967296) >>> 0; const K = pr.map(p => fr(Math.cbrt(p))); let H = pr.slice(0, 8).map(p => fr(Math.sqrt(p)));
+    const b = Array.from(new TextEncoder().encode(msg)); const l = b.length * 8; b.push(128); while (b.length % 64 !== 56) b.push(0);
+    for (let i = 7; i >= 0; i--) b.push(Math.floor(l / Math.pow(2, i * 8)) & 255);
+    for (let o = 0; o < b.length; o += 64) {
+      const w = []; for (let i = 0; i < 16; i++) w[i] = (b[o + 4 * i] << 24 | b[o + 4 * i + 1] << 16 | b[o + 4 * i + 2] << 8 | b[o + 4 * i + 3]) >>> 0;
+      for (let i = 16; i < 64; i++) { const x = w[i - 15], y = w[i - 2]; w[i] = (w[i - 16] + (r(x, 7) ^ r(x, 18) ^ (x >>> 3)) + w[i - 7] + (r(y, 17) ^ r(y, 19) ^ (y >>> 10))) >>> 0; }
+      let [a, c1, c2, d, e, f, g, h] = H;
+      for (let i = 0; i < 64; i++) { const t1 = (h + (r(e, 6) ^ r(e, 11) ^ r(e, 25)) + ((e & f) ^ (~e & g)) + K[i] + w[i]) >>> 0; const t2 = ((r(a, 2) ^ r(a, 13) ^ r(a, 22)) + ((a & c1) ^ (a & c2) ^ (c1 & c2))) >>> 0; h = g; g = f; f = e; e = (d + t1) >>> 0; d = c2; c2 = c1; c1 = a; a = (t1 + t2) >>> 0; }
+      H = [a, c1, c2, d, e, f, g, h].map((v, i) => (v + H[i]) >>> 0);
+    }
+    return H.map(v => v.toString(16).padStart(8, '0')).join('');
+  }
+  record(s, type, text, color) {
+    const seq = s.seq + 1, hash = this.sha(JSON.stringify({ prev: s.prevHash, seq: seq, type: type, text: text, t: s.t }));
+    return Object.assign({}, s, { seq: seq, prevHash: hash, chain: s.chain.concat([{ block: seq, type: type, text: text, hash: hash, color: color }]).slice(-40) });
+  }
+  pool(s) {
+    const live = s.projects.filter(p => p.status === 'live'), bats = live.filter(p => p.kind === 'battery'), pv = live.filter(p => p.kind === 'solar');
+    const N = bats.reduce((a, p) => a + p.cap * 1e6, 0);
+    return { N: N, L: N / 10, C: N - N / 10, P: bats.reduce((a, p) => a + p.cap * 1e6 / 2 / 4, 0), n: bats.length, pvMWp: pv.reduce((a, p) => a + p.cap, 0), nLive: live.length };
+  }
+  presence(h) { return h >= 18.5 && h < 23 ? 1 - (h - 18.5) * 0.09 : (h >= 23 || h < 5 ? 0.3 : (h < 6 ? 0.6 : 0)); }
+  run(prev, n) {
+    let s = Object.assign({}, prev, { hist: prev.hist.slice(), events: prev.events.slice(), hourBuf: prev.hourBuf.slice() });
+    const cues = this.cues();
+    for (let i = 0; i < n; i++) {
+      const pl = this.pool(s), C = pl.C, P = pl.P, h = (s.t % 96) / 4, sun = (h > 6.5 && h < 18.5) ? Math.sin(Math.PI * (h - 6.5) / 12) : 0;
+      const G = Math.floor(900000 * sun + pl.pvMWp * 1e6 / 4 * 0.8 * sun), A = Math.max(0, G - 360000);
+      const fault = s.bo.phase === 'fault', support = s.bo.phase === 'restore';
+      const lightsOn = (h >= 18.5 || h < 6), pres = this.presence(h), reqL = this.lightReq(h);
+      if (lightsOn && !fault) s.lightSaved += 30000 - reqL;
+      const reqP = this.packReq(s, h);
+      let K = fault ? 0 : Math.min(s.S, P);
+      const dG = support ? K : 0; K -= dG;
+      const dL = Math.min(reqL, K); K -= dL;
+      const dP = Math.min(reqP, K); K -= dP;
+      let dX = 0;
+      if (!fault && !support && h >= 18.5 && h < 22.5) {
+        let need = 0;
+        for (let j = 1; j < 60; j++) { const hh = ((s.t + j) % 96) / 4; if (hh >= 6 && hh < 18) break; need += this.packReq(s, hh) + this.lightReq(hh); }
+        dX = Math.max(0, Math.min(K, Math.floor((s.S - dL - dP - need) / Math.max(1, Math.round((22.5 - h) * 4)))));
+      }
+      const del = dG + dL + dP + dX, un = reqL - dL + reqP - dP;
+      s.S -= del; s.dd += del; s.du += un; s.delTot += del; s.dl += dL; s.dp += dP; s.dx += dX + dG; s.lightNow = dL; s.lightOn = lightsOn && !fault ? pres : 0;
+      let inp = 0, gain = 0;
+      if (del === 0 && A > 0 && !fault) {
+        inp = Math.min(A, P, Math.ceil(Math.max(0, C - s.S) * 10 / 9)); gain = Math.floor(inp * 9 / 10);
+        if (gain === 0) inp = 0;
+        s.S += gain; s.da += A - inp; s.ds += inp; s.gainTot += gain;
+      }
+      if (dP > 0 && s.packWh > 0) { const e = Math.min(s.ert, Math.floor(dP * s.ertIssued / s.packWh)); s.ert -= e; s.ertUsed += e; }
+      if (support) s.bo = Object.assign({}, s.bo, { grid: s.bo.grid + dG });
+      const price = Math.round(100 + 70 * Math.exp(-Math.pow(h - 20, 2) / 4.5) - 55 * Math.min(1, G / 900000));
+      s.rev += del * price / 1e6; s.cTicks += pl.n;
+      const tm = this.fmt(s.t);
+      let ev = null;
+      if (fault) ev = { time: tm, kind: 'Grid fault', text: 'supply lost · all loads unserved', color: '#FFB59E' };
+      else if (dG > 0) ev = { time: tm, kind: 'Grid support', text: this.k(dG) + ' kWh to the grid operator · restoring supply', color: '#7FE3DD' };
+      else if (gain > 0) ev = { time: tm, kind: 'Charge', text: '+' + gain.toLocaleString('en-GB') + ' EAT minted · ' + this.k(inp - gain) + ' kWh conversion loss', color: '#7FE3DD' };
+      else if (del > 0) ev = { time: tm, kind: 'Delivery', text: this.k(dL) + ' kWh streetlights · ' + this.k(dP) + ' kWh EnergyPass · ' + this.k(dX) + ' kWh grid export', color: '#A9C8F5' };
+      else if (A > 0) ev = { time: tm, kind: 'Curtail', text: this.k(A) + ' kWh above the grid limit curtailed', color: '#FFB59E' };
+      if (un > 0 && !fault) ev = { time: tm, kind: 'Unmet', text: this.k(un) + ' kWh requested without stored energy', color: '#FFB59E' };
+      if (ev) { s.events.push(ev); if (s.events.length > 12) s.events.shift(); s.hourBuf.push(ev.time + ev.kind + ev.text); s.last = ev.time + ' · ' + ev.kind + ' · ' + ev.text; }
+      s.cur = { Gen: G, A: A, inp: inp, gain: gain, L: dL, P: dP, X: dX + dG, G: dG, un: un };
+      s.hist.push({ t: s.t, Gen: G, A: A, inp: inp, L: dL, P: dP, X: dX + dG, un: un, soc: pl.N ? (pl.L + s.S) * 100 / pl.N : 0, price: price });
+      if (s.hist.length > 96) s.hist.shift();
+      s.t += 1;
+      if (s.t % 4 === 0 && s.hourBuf.length) { const d = this.sha(s.hourBuf.join('|')); s = this.record(s, 'Anchor', 'Ledger events ' + this.fmt(s.t - 4) + '–' + this.fmt(s.t) + ' · digest ' + d.slice(0, 12), '#C6D3DC'); s.hourBuf = []; }
+      if (s.t % 96 === 0) { s.day += 1; s.dd = 0; s.du = 0; s.da = 0; s.ds = 0; s.dp = 0; s.dx = 0; s.dl = 0; s.lightSaved = 0; }
+      const cw = s.mode === 'story' ? cues[s.slide].win : null;
+      if (s.ff && cw) { const hh = (s.t % 96) / 4; if (hh >= cw[0] && hh <= cw[1]) s.ff = false; }
+    }
+    return s;
+  }
+  packReq(s, hh) { const w = (hh >= 18 && hh < 23) ? 4 : ((hh >= 23 || hh < 6) ? 1 : 0); return Math.round(s.packWh / 30 * w / 108); }
+  lightReq(hh) { return (hh >= 18.5 || hh < 6) ? Math.round(30000 * this.presence(hh)) : 0; }
+  packCrowd(s) {
+    if (!s.packSeeded) return s;
+    const target = this.pool(s).n * 90e6; if (s.packWh >= target) return s;
+    s = Object.assign({}, s);
+    const add = Math.min(target - s.packWh, Math.round(target / 8 * (0.7 + 0.6 * this.rand(s)))), n = Math.max(1, Math.round(add / 225000));
+    const ev = { time: this.fmt(s.t), kind: 'Reservation', text: n + ' more customers · +' + (add / 1e6).toFixed(1) + ' MWh a month via Jinius', color: '#A9C8F5' };
+    return Object.assign(s, { packWh: s.packWh + add, packN: s.packN + n, events: s.events.concat([ev]).slice(-12), last: ev.time + ' · ' + ev.kind + ' · ' + ev.text });
+  }
+  blackoutStep(s) {
+    const b = s.bo;
+    if (b.phase === 'fault') { if (b.n >= 6) return Object.assign({}, s, { bo: { phase: 'restore', n: 0, grid: 0 } }); return Object.assign({}, s, { bo: Object.assign({}, b, { n: b.n + 1 }) }); }
+    if (b.phase === 'restore') { if (b.n >= 4 || s.S === 0) { const r = this.record(s, 'Anchor', 'Grid support event · ' + this.k(b.grid) + ' kWh delivered to the grid operator', '#7FE3DD'); return Object.assign({}, r, { bo: { phase: 'done', n: 0, grid: b.grid } }); } return Object.assign({}, s, { bo: Object.assign({}, b, { n: b.n + 1 }) }); }
+    if (b.phase === 'done') { if (b.n >= 12) return Object.assign({}, s, { bo: { phase: 'none', n: 0, grid: 0 } }); return Object.assign({}, s, { bo: Object.assign({}, b, { n: b.n + 1 }) }); }
+    return s;
+  }
+  investor(s, g) {
+    const F = ['Ελένη', 'Μαρία', 'Άντρη', 'Χριστίνα', 'Γεωργία', 'Δέσποινα', 'Κατερίνα', 'Σοφία', 'Ανδρέας', 'Γιώργος', 'Κώστας', 'Νίκος', 'Μιχάλης', 'Χρίστος', 'Παναγιώτης', 'Σάββας'];
+    const L = ['Γεωργίου', 'Κωνσταντίνου', 'Χαραλάμπους', 'Ιωάννου', 'Νικολάου', 'Αντωνίου', 'Χριστοδούλου', 'Σάββα', 'Παναγιώτου', 'Δημητρίου'];
+    const Co = ['Ακάμας Τεχνική Λτδ', 'Πενταδάκτυλος Logistics Ltd', 'Κόρνος Αρτοποιία Λτδ', 'Πιτσιλιά Foods Ltd', 'Μεσαορία Agri Ltd', 'Τρόοδος Software Ltd'];
+    const In = ['Ταμείο Συντάξεων Α', 'Ασφαλιστικός Όμιλος Β', 'Ταμείο Προνοίας Γ'];
+    const x = this.rand(s), y = this.rand(s), pick = (arr) => arr[Math.floor(this.rand(s) * arr.length)];
+    if (x < 0.4) return { who: pick(F) + ' ' + pick(L), type: 'citizen', tc: '#7FE3DD', amt: Math.max(10, Math.round(g * (0.0002 + 0.0018 * y) / 10) * 10) };
+    if (x < 0.7) return { who: pick(Co), type: 'company', tc: '#A9C8F5', amt: Math.max(100, Math.round(g * (0.02 + 0.03 * y) / 100) * 100) };
+    return { who: pick(In), type: 'institution', tc: '#FFD983', amt: Math.max(1000, Math.round(g * (0.08 + 0.06 * y) / 1000) * 1000) };
+  }
+  buy(s, pid, inv) {
+    const i = s.projects.findIndex(p => p.id === pid); if (i < 0) return s;
+    const p = Object.assign({}, s.projects[i]); if (p.status !== 'funding') return s;
+    const amt = Math.min(inv.amt, p.goal - p.raised); if (amt <= 0) return s;
+    s = this.record(s, 'Purchase', inv.who + ' · ' + amt.toLocaleString('en-GB') + ' ' + p.id + ' · funds to BoC custody (mock)', '#A9C8F5');
+    p.raised += amt; p.holders += 1;
+    p.feed = [{ who: inv.who, type: inv.type, tc: inv.tc, amt: amt.toLocaleString('en-GB'), block: s.seq, hash: s.prevHash.slice(0, 8) }].concat(p.feed).slice(0, 8);
+    if (inv.type === 'you') s = Object.assign({}, s, { eleniTokens: s.eleniTokens + amt });
+    const projects = s.projects.slice(); projects[i] = p; s = Object.assign({}, s, { projects: projects });
+    if (p.raised >= p.goal) {
+      s = this.record(s, 'Mint', 'ERC-1155 ' + p.id + ' · ' + p.goal.toLocaleString('en-GB') + ' tokens to ' + p.holders + ' holders', '#7FE3DD');
+      const pr2 = s.projects.slice(); pr2[i] = Object.assign({}, p, { status: 'live' }); s = Object.assign({}, s, { projects: pr2 });
+      s.events = s.events.concat([{ time: this.fmt(s.t), kind: 'Live', text: p.name + ' goes live · +' + p.cap + (p.kind === 'solar' ? ' MWp' : ' MWh'), color: '#7FE3DD' }]).slice(-12);
+    }
+    return s;
+  }
+  panelNow(s) { return s.mode === 'free' ? s.panel : this.cues()[s.slide].id; }
+  fund(s) {
+    const pn = this.panelNow(s);
+    if (s.mode === 'story' && !(pn === 'fund' || pn === 'night')) return s;
+    if (s.mode === 'free' && pn === 'ledger') return s;
+    const p = s.projects.find(q => q.id === s.focus && q.status === 'funding'); if (!p || !p.seeded) return s;
+    s = Object.assign({}, s);
+    for (let i = 0; i < 3; i++) s = this.buy(s, p.id, this.investor(s, p.goal));
+    return s;
+  }
+  finishFunding(s) {
+    s = this.ensureFocus(s);
+    for (let n = 0; n < 400; n++) { const p = s.projects.find(q => q.id === s.focus); if (!p || p.status !== 'funding') break; s = Object.assign({}, s); s = this.buy(s, p.id, this.investor(s, p.goal)); }
+    return s;
+  }
+  phoneSet(patch) { this.setState({ phone: Object.assign({}, this.state.phone, patch) }); }
+  phoneClose() { if (this.state.phone.phase === 'open') this.phoneSet({ phase: 'closing' }); }
+  phoneKey(s, prefix) { return prefix + '-' + Math.floor(this.rand(s) * 0xffffff).toString(16).padStart(6, '0'); }
+  phoneInvest() {
+    const P0 = this.state.phone; if (P0.busy) return;
+    const amt = P0.amt, route = 'POST Bank of Cyprus API · /v1/payments';
+    this.setState({ phone: Object.assign({}, P0, { busy: true, log: { l1: route + ' · sending', l2: '€' + amt.toLocaleString('en-GB') + '.00 EUR · Ελένη → Energy X custody account', ok: true } }) });
+    setTimeout(() => {
+      if (this.gone) return;
+      let s = this.state; const P = s.phone, p = s.projects.find(q => q.id === s.focus);
+      const fail = (msg) => this.setState({ api: Object.assign({}, s.api, { boc: { ok: false, text: 'declined · ' + msg + ' · no payment made' } }), phone: Object.assign({}, P, { busy: false, log: { l1: 'Declined · ' + msg, l2: 'No payment sent · nothing changed', ok: false } }) });
+      if (!p) return fail('no open project');
+      if (p.status !== 'funding' || amt > p.goal - p.raised) return fail('amount would exceed the project target');
+      const n = P.n + 1, pid = 'pay-' + String(n).padStart(6, '0'), res = { status: 201, payment: pid, amount: amt, state: 'held in custody' };
+      s = this.buy(s, p.id, { who: 'Ελένη (you)', type: 'you', tc: '#FFD27A', amt: res.amount });
+      s = Object.assign({}, s, { projects: s.projects.map(q => q.id === p.id ? Object.assign({}, q, { seeded: true }) : q),
+        api: Object.assign({}, s.api, { boc: { ok: true, pid: p.id, text: res.status + ' Created · payment ' + res.payment + ' · €' + res.amount.toLocaleString('en-GB') + '.00', amt: res.amount } }),
+        last: this.fmt(s.t) + ' · Bank of Cyprus API · ' + res.status + ' · payment ' + res.payment + ' · €' + res.amount.toLocaleString('en-GB') + ' ' + res.state,
+        phone: Object.assign({}, P, { busy: false, n: n, cons: P.cons.concat([{ id: res.payment, pid: p.id, amt: res.amount }]), log: { l1: route + ' → ' + res.status + ' Created', l2: 'payment ' + res.payment + ' · ' + res.state, ok: true } }) });
+      this.setState(s);
+    }, 450);
+  }
+  phoneOrder(o) {
+    const P0 = this.state.phone; if (P0.busy) return;
+    const route = 'POST Jinius API · order';
+    this.setState({ phone: Object.assign({}, P0, { busy: true, log: { l1: route + ' · sending', l2: 'EnergyPass ' + o.name + ' · ' + (o.wh / 1000).toLocaleString('en-GB') + ' kWh a month', ok: true } }) });
+    setTimeout(() => {
+      if (this.gone) return;
+      let s = this.state; const P = s.phone, n = P.n + 1, res = { status: 201, order: 'ord-' + String(n).padStart(6, '0'), lot: 'lot-' + String(n).padStart(6, '0'), wh: o.wh, state: 'settled' };
+      s = this.record(s, 'Reservation', 'Ελένη · EnergyPass ' + o.name + ' · ' + (res.wh / 1000).toLocaleString('en-GB') + ' kWh · ' + res.lot, '#A9C8F5');
+      const ev = { time: this.fmt(s.t), kind: 'Reservation', text: 'Ελένη · ' + o.name + ' · +' + (res.wh / 1000).toLocaleString('en-GB') + ' kWh a month · ' + res.lot, color: '#A9C8F5' };
+      s = Object.assign({}, s, { ert: s.ert + res.wh, ertIssued: s.ertIssued + res.wh, packWh: s.packWh + res.wh, packN: s.packN + 1, packSeeded: true, events: s.events.concat([ev]).slice(-12), last: ev.time + ' · Jinius API · ' + res.status + ' · ' + ev.text,
+        api: Object.assign({}, s.api, { jin: { ok: true, text: res.status + ' ' + res.state + ' · ' + res.order + ' · ' + o.name + ' ' + (res.wh / 1000).toLocaleString('en-GB') + ' kWh · ' + res.lot } }),
+        phone: Object.assign({}, P, { busy: false, n: n, orders: P.orders.concat([{ id: res.order, lot: res.lot, offer: o.id }]), log: { l1: route + ' → ' + res.status + ' ' + res.state, l2: res.order + ' · ' + res.lot + ' · shown in the Energy X app', ok: true } }) });
+      this.setState(s);
+    }, 450);
+  }
+  goalFor(type, cap) { return cap * (type === 'solar' ? (this.props.solarCostEurPerMWp ?? 500000) : (this.props.batteryCostEurPerMWh ?? 200000)); }
+  createProject(s, type, cat, cap, siteName) {
+    const id = 'EX-' + String(s.projects.length + 1).padStart(2, '0') + '-' + (type === 'solar' ? 'S' : cat), goal = this.goalFor(type, cap);
+    const name = type === 'solar' ? 'Solar system · ' + siteName : (cat === 'B' ? 'Solar-side battery · ' : 'Grid-side battery · ') + siteName;
+    const p = { id: id, kind: type, name: name, cat: type === 'solar' ? '—' : cat, site: siteName, cap: cap, goal: goal, raised: 0, holders: 0, status: 'funding', feed: [] };
+    s = Object.assign({}, s, { projects: s.projects.concat([p]), focus: id });
+    s = this.record(s, 'ProjectCreated', id + ' · ' + (type === 'solar' ? cap + ' MWp solar' : 'Category ' + cat + ' · ' + cap + ' MWh') + ' · goal €' + goal.toLocaleString('en-GB') + ' · ' + siteName, '#FFD983');
+    return Object.assign({}, s, { launchNote: 'ProjectCreated · block #' + s.seq + ' · ' + s.prevHash, wiz: Object.assign({}, s.wiz, { site: -1 }) });
+  }
+  ensureFocus(s) {
+    if (s.focus && s.projects.find(p => p.id === s.focus)) return s;
+    return this.createProject(s, 'battery', 'B', 5, 'Next to PV plant 1');
+  }
+  go(i) {
+    const cues = this.cues();
+    const ph0 = this.state.phone;
+    if (i > 9) { this.setState({ mode: 'free', panel: null, ff: false, phone: Object.assign({}, ph0, { phase: ph0.phase === 'open' ? 'closing' : ph0.phase }) }); return; }
+    const j = Math.max(0, i), w = cues[j].win, h = (this.state.t % 96) / 4;
+    let s = Object.assign({}, this.state, { mode: 'story', panel: null, slide: j, slideTicks: 0, ff: !!(w && (h < w[0] || h > w[1])) });
+    const id = cues[j].id, fi = cues.findIndex(q => q.id === 'fund');
+    if (id === 'fund') s = this.ensureFocus(s); else if (j > fi) s = this.finishFunding(s);
+    if (id === 'fund' || id === 'night') s.phone = Object.assign({}, s.phone, { phase: 'open', app: id === 'fund' ? 'home' : 'jinius', busy: false });
+    else if (s.phone.phase === 'open') s.phone = Object.assign({}, s.phone, { phase: 'closing' });
+    this.setState(s);
+  }
+  openPanel(id) {
+    let s = Object.assign({}, this.state, { panel: this.state.panel === id ? null : id });
+    if (id === 'fund' && s.panel === id) s = this.ensureFocus(s);
+    if (s.phone.phase === 'open' && !(s.panel === 'fund' || s.panel === 'pool' || !s.panel)) s.phone = Object.assign({}, s.phone, { phase: 'closing' });
+    this.setState(s);
+  }
+  fmt(t) { const m = (t % 96) * 15; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+  k(wh) { return (wh / 1000).toLocaleString('en-GB', { maximumFractionDigits: 0 }); }
+  mw(wh) { return (wh * 4 / 1e6).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  mwh(wh) { return (wh / 1e6).toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  chart(hist, h, max, fs, line, lim) {
+    const W = 404, X = (i) => (i * W / 95).toFixed(1), Y = (v) => (h - 1 - Math.min(v, max) / max * (h - 4)).toFixed(1);
+    const area = (a, b) => { if (!hist.length || !b) return ''; let d = 'M' + X(0) + ' ' + Y(b(hist[0])); hist.forEach((e, i) => { d += 'L' + X(i) + ' ' + Y(b(e)); }); for (let i = hist.length - 1; i >= 0; i--) d += 'L' + X(i) + ' ' + Y(a(hist[i])); return d + 'Z'; };
+    const path = (f) => hist.map((e, i) => (i ? 'L' : 'M') + X(i) + ' ' + Y(f(e))).join('');
+    const hv = this.state.hov, f = fs || [];
+    return { grid: 'M0 ' + (h - 0.5) + 'H404M0 ' + (h / 2).toFixed(1) + 'H404', a1: area(() => 0, f[0]), a2: area(f[0], f[1]), a3: area(f[1], f[2]), a4: area(f[2], f[3]),
+      sep: f[1] ? path(f[0]) : '', line: line ? path(line) : '', lim: lim ? 'M0 ' + Y(lim) + 'H404' : '', cross: hv >= 0 && hv < hist.length ? 'M' + X(hv) + ' 0V' + h : '' };
+  }
+  renderVals() {
+    const s = this.state, c = s.cur, hist = s.hist, cues = this.cues(), free = s.mode === 'free', pl = this.pool(s);
+    const cue = free ? { t: 'Free play', cam: 'free camera', tod: 'ongoing cycle' } : cues[s.slide];
+    const pn = this.panelNow(s);
+    const hv = s.hov >= 0 && s.hov < hist.length ? hist[s.hov] : hist[hist.length - 1];
+    const h = (s.t % 96) / 4, night = h < 6 || h >= 19 ? 0.5 : (h < 7 ? 0.5 * (7 - h) : (h > 18 ? 0.5 * (h - 18) : 0));
+    const frac = pl.C ? s.S / pl.C : 0, soc = pl.N ? Math.floor((pl.L + s.S) * 100 / pl.N) : 0;
+    const disch = c.L + c.P + c.X, pw = disch > 0 ? -disch : c.inp, pct = pl.P ? Math.min(50, Math.abs(pw) / pl.P * 50) : 0;
+    const hlOn = pl.n > 0 && (free ? (!pn || pn === 'pool') : !!cue.hl), hrOn = free ? (!pn || pn === 'pool') : !!cue.hr;
+    const op = { hl: hlOn ? 1 : 0, hr: hrOn ? 1 : 0 }, pe = { hl: hlOn ? 'auto' : 'none', hr: hrOn ? 'auto' : 'none' };
+    ['key', 'waste', 'build', 'fund', 'night', 'ledger', 'city', 'grid', 'biz', 'road', 'close'].forEach(id => { op[id] = pn === id ? 1 : 0; pe[id] = pn === id ? 'auto' : 'none'; });
+    const P = s.phone, phOpen = P.phase === 'open';
+    if (pn === 'night' && phOpen) { op.night = 0; pe.night = 'none'; }
+    const wz = s.wiz, spots = this.spotsFor(wz.type, wz.cat), unit = wz.type === 'solar' ? 'MWp' : 'MWh', nUnits = wz.cap / 5;
+    const blocks = []; for (let i = 0; i < nUnits; i++) blocks.push(wz.type === 'solar' ? { label: 'PV module block', fill: '#2D5C8A', stroke: '#A9C8F5', mark: 'M2 18H50M2 28H50M18 8V38M34 8V38' } : { label: 'Battery container 5 MWh', fill: '#DCE5EA', stroke: '#1FA8A0', mark: 'M10 16H42M10 22H42M10 28H42' });
+    const fpRaw = s.projects.find(p => p.id === s.focus) || s.projects[s.projects.length - 1] || { id: '—', kind: 'battery', name: 'No project yet', cat: 'B', site: '—', cap: 5, goal: 0, raised: 0, holders: 0, status: 'none', feed: [] };
+    const fpct = fpRaw.goal ? Math.floor(fpRaw.raised * 100 / fpRaw.goal) : 0;
+    const setW = (patch) => this.setState({ wiz: Object.assign({}, this.state.wiz, patch) });
+    const artMap = { key: 'close', waste: 'close', build: 'day', fund: 'close', jinius: 'close', pool: 'night', night: 'night', ledger: 'day', city: 'night', grid: 'night', biz: 'day', road: 'night', close: 'night' };
+    const artKind = free ? (pn ? artMap[pn] : (h >= 18.5 || h < 6.5 ? 'night' : 'day')) : artMap[cue.id];
+    const bo = s.bo, faultDark = bo.phase === 'fault' ? 0.75 : 0;
+    const boView = bo.phase === 'fault' ? { status: 'GRID FAULT', detail: 'line failure · supply lost', color: '#FFB59E', btn: 'Fault in progress', btnBg: '#6A889E' }
+      : bo.phase === 'restore' ? { status: 'BATTERIES RESTORING', detail: this.mw(c.G) + ' MW to the grid · ' + this.k(bo.grid) + ' kWh so far', color: '#7FE3DD', btn: 'Restoring…', btnBg: '#6A889E' }
+      : bo.phase === 'done' ? { status: 'SUPPLY RESTORED', detail: this.k(bo.grid) + ' kWh delivered from storage', color: '#7FE3DD', btn: 'Simulate grid failure', btnBg: '#FFB59E' }
+      : { status: 'GRID NORMAL', detail: 'pool at ' + soc + '% · ready to support', color: '#F4F8FA', btn: 'Simulate grid failure', btnBg: '#FFB59E' };
+    let cityDay = 0; for (let i = 0; i < 96; i++) { const hh = i / 4; if (hh >= 18.5 || hh < 6) cityDay += 30000 - Math.round(30000 * this.presence(hh)); }
+    const cut24 = hist.reduce((a, e) => a + e.A - e.inp, 0);
+    const cd = s.cTicks / 96, yr = cd / 365, n0 = Math.max(1, pl.n);
+    const om = 24000 * yr, ins = 4000 * yr, eol = 13170 * yr, mg = 4000 * yr, park = 0.1 * s.rev;
+    const pre = s.rev - om - ins - eol - park - mg, hurdle = 80243 * yr;
+    const exShare = pre > hurdle ? Math.min(0.08 * s.rev, pre - hurdle) : 0, invPay = pre - exShare;
+    const eur = (v) => (v < 0 ? '−€' : '€') + Math.abs(Math.round(v)).toLocaleString('en-GB');
+    const inc = {
+      period: cd.toFixed(1) + ' container-days so far · costs pro rata from the central plan',
+      rows: [
+        { k: 'Energy delivered (EnergyPass, streetlights, grid)', v: this.mwh(s.delTot) + ' MWh', bg: '#16252F', kc: '#E3ECF2', vc: '#F4F8FA', fs: '18px' },
+        { k: 'Revenue at the modelled market price', v: eur(s.rev), bg: '#16252F', kc: '#E3ECF2', vc: '#7FE3DD', fs: '20px' },
+        { k: 'Operation & maintenance', v: eur(-om), bg: '#16252F', kc: '#C6D3DC', vc: '#FFB59E', fs: '16px' },
+        { k: 'Insurance', v: eur(-ins), bg: '#16252F', kc: '#C6D3DC', vc: '#FFB59E', fs: '16px' },
+        { k: 'End-of-life recycling reserve', v: eur(-eol), bg: '#16252F', kc: '#C6D3DC', vc: '#FFB59E', fs: '16px' },
+        { k: 'PV park owner (10%)', v: eur(-park), bg: '#16252F', kc: '#C6D3DC', vc: '#FFB59E', fs: '16px' },
+        { k: 'Energy X management fee', v: eur(-mg), bg: '#16252F', kc: '#C6D3DC', vc: '#FFB59E', fs: '16px' },
+        { k: exShare > 0 ? 'Energy X revenue share (investors above 5% IRR)' : 'Energy X revenue share · €0, investors below 5% IRR', v: eur(-exShare), bg: '#16252F', kc: '#C6D3DC', vc: '#FFB59E', fs: '16px' },
+        { k: 'To investors', v: eur(invPay), bg: '#2E4A5E', kc: '#F4F8FA', vc: '#7FE3DD', fs: '24px' }
+      ],
+      eleni: Math.max(0, invPay / n0 * s.eleniTokens / 1e6).toFixed(2),
+      note: 'Simulated sunny days fill the battery every day, faster than the yearly plan of 300 full cycles. Price index is modelled, not market data.'
+    };
+    return {
+      night: night * (artKind === 'night' ? 0.4 : 1), art: { day: artKind === 'day' ? 1 : 0, close: artKind === 'close' ? 1 : 0, night: artKind === 'night' ? 1 : 0 }, faultDark: faultDark, sparkOp: bo.phase === 'fault' ? 1 : 0, cue: cue, cueOp: free || pn === 'waste' ? 0 : 1, ffNote: s.ff ? ' · fast-forwarding' : '', op: op, pe: pe,
+      spots: spots.map((p, i) => ({ n: p.n, x: p.x + 'px', y: p.y + 'px', c: wz.type === 'solar' ? '#A9C8F5' : (wz.cat === 'B' ? '#FFD27A' : '#7FE3DD'), inset: wz.site === i ? '16px' : '22px', pick: () => setW({ site: i }) })),
+      spotsOp: pn === 'build' ? 1 : 0, spotsPe: pn === 'build' ? 'auto' : 'none',
+      nLive: pl.nLive, nFunding: s.projects.filter(p => p.status === 'funding').length,
+      res: [
+        { k: 'SOLAR NOW', v: this.mw(c.Gen), u: 'MW', c: '#FFD27A' },
+        { k: 'STORED TODAY', v: this.mwh(s.ds), u: 'MWh', c: '#4FC3F7' },
+        { k: 'CURTAILED TODAY', v: this.mwh(s.da), u: 'MWh', c: '#E0603F' },
+        { k: 'DEMAND SERVED', v: this.mw(disch), u: 'MW', c: '#6A9BEA' },
+        { k: 'PRICE INDEX', v: hist.length ? hist[hist.length - 1].price : 0, u: 'modelled', c: '#F4F8FA' }
+      ],
+      clock: this.fmt(s.t), day: s.day + 1, phase: bo.phase === 'fault' ? 'grid fault' : (c.G > 0 ? 'grid support' : (c.gain > 0 ? 'charging' : (disch > 0 ? 'discharging' : (c.A > 0 ? 'full · curtailing' : 'idle')))),
+      poolSpec: pl.n + ' battery · ' + (pl.N / 1e6) + ' MWh · ' + (pl.P * 4 / 1e6) + ' MW', pvSpec: pl.pvMWp ? '+' + pl.pvMWp + ' MWp new' : 'plant 1 only',
+      soc: soc, ringDash: (frac * 305.4).toFixed(1) + ' 339.3', stored: this.k(pl.L + s.S), eat: this.k(s.S),
+      mode: c.G > 0 ? 'GRID SUPPORT' : (c.gain > 0 ? 'CHARGING' : (disch > 0 ? 'DISCHARGING' : 'IDLE')), modeColor: c.gain > 0 || c.G > 0 ? '#7FE3DD' : (disch > 0 ? '#A9C8F5' : '#C6D3DC'),
+      powerTxt: (pw * 4 / 1e6).toFixed(2) + ' MW', pwLeft: pw < 0 ? (50 - pct).toFixed(1) + '%' : '50%', pwW: pct.toFixed(1) + '%', pwColor: pw < 0 ? '#6A9BEA' : '#4FC3F7',
+      today: [{ k: 'Stored', v: this.mwh(s.ds), c: '#4FC3F7' }, { k: 'Curtailed', v: this.mwh(s.da), c: '#E0603F' }, { k: 'Unmet', v: this.mwh(s.du), c: '#8FA3B3' }, { k: 'Streetlights', v: this.mwh(s.dl), c: '#C9921C' }, { k: 'EnergyPass', v: this.mwh(s.dp), c: '#6A9BEA' }, { k: 'To grid', v: this.mwh(s.dx), c: '#4CC38A' }],
+      apiBoc: (() => { const b = s.api.boc; if (!b) return { text: 'no request yet · waiting for the first payment from the phone', c: '#C6D3DC' }; if (!b.ok) return { text: b.text, c: '#FFB59E' }; const lp = s.projects.find(q => q.id === b.pid), live = !!lp && lp.status === 'live'; return { text: b.text + (live ? ' · confirmed · ' + b.amt.toLocaleString('en-GB') + ' tokens minted' : ' · held in custody until funded'), c: '#7FE3DD' }; })(),
+      apiJin: s.api.jin ? { text: s.api.jin.text, c: '#7FE3DD' } : { text: 'no request yet · reserve a pack on the phone', c: '#C6D3DC' },
+      pack: { n: s.packN.toLocaleString('en-GB'), mwh: (s.packWh / 1e6).toFixed(1) },
+      ert: this.k(s.ert), ertIssued: this.k(s.ertIssued), eleniTokens: s.eleniTokens.toLocaleString('en-GB'),
+      charts: [
+        Object.assign(this.chart(hist, 64, Math.max(937500, (900000 + pl.pvMWp * 200000) * 1.04), [(e) => e.Gen - e.A, (e) => e.Gen - e.A + e.inp, (e) => e.Gen], null, 360000), { title: 'Solar output · MW', value: this.mw(hv.Gen) + ' MW', h: 64, c1: '#4CC38A', c2: '#4FC3F7', c3: '#E0603F', c4: 'none', lc: 'none', legend: [{ k: 'to grid', c: '#4CC38A' }, { k: 'battery charging', c: '#4FC3F7' }, { k: 'curtailed', c: '#E0603F' }, { k: '┄ grid limit', c: 'transparent' }] }),
+        Object.assign(this.chart(hist, 64, Math.max(160000, pl.P), [(e) => e.L, (e) => e.L + e.P, (e) => e.L + e.P + e.X, (e) => e.L + e.P + e.X + e.un], null, 0), { title: 'Energy distribution from storage · MW', value: this.mw(hv.L + hv.P + hv.X) + ' MW', h: 64, c1: '#C9921C', c2: '#6A9BEA', c3: '#4CC38A', c4: 'url(#ht1)', lc: 'none', legend: [{ k: 'streetlights', c: '#C9921C' }, { k: 'EnergyPass packs', c: '#6A9BEA' }, { k: 'grid export', c: '#4CC38A' }, { k: 'unmet (hatched)', c: '#8FA3B3' }] }),
+        Object.assign(this.chart(hist, 48, 100, null, (e) => e.soc, 0), { title: 'Pool state of charge', value: Math.floor(hv.soc) + '%', h: 48, c1: 'none', c2: 'none', c3: 'none', c4: 'none', lc: '#3FD0C9', legend: [] }),
+        Object.assign(this.chart(hist, 48, 200, null, (e) => e.price, 0), { title: 'Energy price index · modelled, not market data', value: String(hv.price), h: 48, c1: 'none', c2: 'none', c3: 'none', c4: 'none', lc: '#F4F8FA', legend: [] })
+      ],
+      hoverTime: s.hov >= 0 && s.hov < hist.length ? 'at ' + this.fmt(hv.t) : 'now · hover to inspect',
+      hover: (e) => { const r = e.currentTarget.getBoundingClientRect(); this.setState({ hov: Math.max(0, Math.min(95, Math.round((e.clientX - r.left - 18) / (r.width - 36) * 95))) }); },
+      unhover: () => this.setState({ hov: -1 }),
+      wz: { type: wz.type, cat: wz.cat, cap: String(wz.cap), unit: unit, isBattery: wz.type === 'battery', hasCtrl: wz.type === 'battery' && wz.cat === 'C', blocks: blocks,
+        units: wz.type === 'solar' ? nUnits + ' PV module block' + (nUnits > 1 ? 's' : '') : nUnits + ' container' + (nUnits > 1 ? 's' : '') + (wz.cat === 'C' ? ' + control building' : ''),
+        siteName: wz.site >= 0 ? spots[wz.site].n : 'not chosen — click a hotspot on the map', goal: this.goalFor(wz.type, wz.cap).toLocaleString('en-GB'),
+        launchBg: wz.site >= 0 ? '#3FD0C9' : '#6A889E', launchLabel: wz.site >= 0 ? 'Launch project' : 'Pick a site on the map' },
+      setType: (e) => setW({ type: e.target.value, site: -1 }), setCat: (e) => setW({ cat: e.target.value, site: -1 }), setCap: (e) => setW({ cap: parseInt(e.target.value, 10) }),
+      launch: () => { const w = this.state.wiz; if (w.site < 0) return; this.setState(this.createProject(this.state, w.type, w.cat, w.cap, this.spotsFor(w.type, w.cat)[w.site].n)); },
+      launchNote: s.launchNote,
+      fp: { id: fpRaw.id, name: fpRaw.name, meta: (fpRaw.kind === 'solar' ? fpRaw.cap + ' MWp solar' : 'Category ' + fpRaw.cat + ' · ' + fpRaw.cap + ' MWh') + ' · ' + fpRaw.site + ' · 1 token = €1', pct: fpct, pctW: fpct + '%', raised: fpRaw.raised.toLocaleString('en-GB'), goal: fpRaw.goal.toLocaleString('en-GB'), holders: fpRaw.holders,
+        status: fpRaw.status === 'live' ? 'Funded · ERC-1155 tokens minted · asset live' : (fpRaw.status === 'none' ? 'Create a project in the admin view first' : (fpRaw.seeded ? 'Funding · money held in custody at Bank of Cyprus until the goal is met (simulated)' : 'Open · waiting for the first investor')), stColor: fpRaw.status === 'live' ? '#7FE3DD' : '#FFD983' },
+      feed: fpRaw.feed,
+      city: { on: Math.round(s.lightOn * 100), load: (s.lightNow * 4 / 1000).toFixed(0), saved: this.k(s.lightSaved), yrMWh: (cityDay * 365 / 1e6).toFixed(0), yrEur: Math.round(cityDay * 365 / 1e6 * 183).toLocaleString('en-GB'), yrCo2: (cityDay * 365 / 1e6 * 0.65).toFixed(0) },
+      bo: boView, triggerFault: () => { const st = this.state; if (st.bo.phase !== 'none' && st.bo.phase !== 'done') return; const ev = { time: this.fmt(st.t), kind: 'Grid fault', text: 'line failure · supply lost · city dark', color: '#FFB59E' }; this.setState({ bo: { phase: 'fault', n: 0, grid: 0 }, events: st.events.concat([ev]).slice(-12), last: ev.time + ' · Grid fault · line failure · supply lost' }); },
+      chain: s.chain.slice(-9).reverse().map(r => ({ block: r.block, type: r.type, text: r.text, hash: r.hash.slice(0, 32) + '…', color: r.color })),
+      events: s.events.slice(-10).reverse(),
+      checks: [
+        { label: 'Stored energy conserved', rule: 'S = Σgain − Σdelivered', ok: s.S === s.gainTot - s.delTot },
+        { label: 'Ελένη’s entitlement reconciles', rule: 'issued = free + used', ok: s.ertIssued === s.ert + s.ertUsed },
+        { label: 'Hash chain intact', rule: 'each record hashes the previous hash', ok: s.chain.length > 0 }
+      ].map(x => ({ label: x.label, rule: x.rule, state: x.ok ? 'OK' : 'FAIL', color: x.ok ? '#7FE3DD' : '#FFB59E' })),
+      providers: [
+        { name: 'Bank of Cyprus', role: 'custody, payouts, refunds', status: 'MOCK' }, { name: 'Jinius', role: 'token & package sales', status: 'MOCK' },
+        { name: 'JCC', role: 'card checkout', status: 'MOCK' }, { name: 'Nokia IOC', role: 'streetlight profile', status: 'MODELLED' }, { name: 'EVM (Anvil)', role: 'ERC-1155 + anchor', status: 'IN-BROWSER' }
+      ],
+      market: [
+        { v: '306 GWh', k: 'solar curtailed in Cyprus in 2025', s: 'CyprusGrid via pv magazine', c: '#FFB59E' },
+        { v: '+20.9%', k: 'a year · containerised battery market', s: 'MarketsandMarkets, 2025–2030', c: '#7FE3DD' },
+        { v: '7.6%', k: 'investor IRR per container', s: 'central estimate', c: '#FFD27A' },
+        { v: '€20k', k: 'a year for Energy X per container, + one-off arrangement fee', s: 'revenue share only above 5% investor IRR', c: '#DCC8FF' }
+      ],
+      road: [
+        { n: '1', t: 'Hackathon demo · real sandboxes, local chain' }, { n: '2', t: 'Found the company' }, { n: '3', t: 'Licences · storage, EnergyPass, tokens' },
+        { n: '4', t: 'First container next to a solar park' }, { n: '5', t: 'More projects · Category C' }, { n: '6', t: 'Energy X Fund · secondary token market' },
+        { n: '7', t: 'World domination (joke)' }
+      ].map((r, i) => ({ n: r.n, t: r.t, c: i === 6 ? '#FFD27A' : '#7FE3DD' })),
+      wasteBars: [{ y: '2022', p: 3.3 }, { y: '2023', p: 13.4 }, { y: '2024', p: 29 }, { y: '2025', p: 47 }, { y: 'Jan–May 2026', p: 65 }].map(b => ({ y: b.y, v: b.p + '%', h: Math.round(b.p / 65 * 160) + 'px', c: b.y.length > 4 ? '#FF8A6B' : '#E0603F' })),
+      wasteChart: Object.assign(this.chart(hist, 90, Math.max(937500, (900000 + pl.pvMWp * 200000) * 1.04), [(e) => e.Gen - e.A, (e) => e.Gen - e.A + e.inp, (e) => e.Gen], null, 360000), { value: this.mw(hv.Gen) + ' MW' }),
+      wasteNow: [
+        { k: 'Curtailed · last 24 h', v: this.mwh(cut24) + ' MWh', c: '#FFB59E' },
+        { k: 'Lost market value · last 24 h', v: '€' + Math.round(cut24 / 1e6 * 183).toLocaleString('en-GB'), c: '#FFB59E' },
+        { k: 'Extra CO₂ permits · last 24 h', v: '€' + Math.round(cut24 / 1e6 * 49).toLocaleString('en-GB'), c: '#FFD27A' },
+        { k: 'Extra CO₂ emitted · last 24 h', v: (cut24 / 1e6 * 0.65).toFixed(1) + ' t', c: '#FFD27A' }
+      ],
+      ph: (() => {
+        const lastCon = P.cons[P.cons.length - 1], conP = lastCon ? s.projects.find(q => q.id === lastCon.pid) : null, conLive = !!conP && conP.status === 'live';
+        return {
+          cls: phOpen ? 'ph-rise' : (P.phase === 'closing' ? 'ph-drop' : 'ph-hidden'), left: pn === 'fund' ? '70px' : '590px', pe: phOpen ? 'auto' : 'none',
+          layers: Array.from({ length: 24 }, (_, i) => ({ z: (-(i + 1) * 2.2).toFixed(1) + 'px', c: i === 23 ? '#0A1016' : '#22323E' })),
+          isHome: P.app === 'home', isBoc: P.app === 'boc', isJin: P.app === 'jinius',
+          openBoc: () => this.phoneSet({ app: 'boc' }), openJin: () => this.phoneSet({ app: 'jinius' }), home: () => this.phoneSet({ app: 'home' }), close: () => this.phoneClose(),
+          onKey: (e) => { if (e.key === 'Escape') this.phoneClose(); },
+          amounts: [50, 250, 1000].map(v => ({ label: '€' + v.toLocaleString('en-GB'), bg: P.amt === v ? '#0E6B5A' : '#FFFFFF', fg: P.amt === v ? '#FFFFFF' : '#14212B', pick: () => this.phoneSet({ amt: v }) })),
+          invest: () => this.phoneInvest(), investLabel: P.busy ? 'Sending…' : 'Invest €' + P.amt.toLocaleString('en-GB'), investBg: P.busy ? '#6A889E' : '#0E6B5A',
+          hasCon: !!lastCon, con: lastCon ? { head: (conLive ? 'Confirmed' : 'Reserved') + ' · €' + lastCon.amt.toLocaleString('en-GB') + ' · ' + lastCon.id, note: conLive ? lastCon.amt.toLocaleString('en-GB') + ' tokens minted to your wallet' : 'Held in custody at Bank of Cyprus until the project is funded' } : { head: '', note: '' },
+          offers: [{ id: 'pkg-home-150kwh', name: 'Home evening', wh: 150000, what: '150 kWh a month · 18:00–23:00' }, { id: 'pkg-home-300kwh', name: 'Home plus', wh: 300000, what: '300 kWh a month · any time after sunset' }, { id: 'pkg-biz-1mwh', name: 'Business', wh: 1000000, what: '1 MWh a month · evening opening hours' }]
+            .map(o => { const mine = P.orders.filter(r => r.offer === o.id), lastO = mine[mine.length - 1]; return { name: o.name, what: o.what, tag: lastO ? 'Reserved · ' + lastO.lot : '', btn: P.busy ? 'Sending…' : (lastO ? 'Reserve again' : 'Reserve'), bg: P.busy ? '#6A889E' : '#1F6FD1', go: () => this.phoneOrder(o) }; }),
+          log1: P.log.l1, log2: P.log.l2, logColor: P.log.ok ? '#7FE3DD' : '#FFB59E'
+        };
+      })(),
+      inc: inc,
+      plan: [
+        { k: 'Energy sold (MWh)', v: '1,094', bg: '#16252F', c: '#F4F8FA', fs: '18px' },
+        { k: 'Average market price', v: '€183/MWh', bg: '#16252F', c: '#F4F8FA', fs: '18px' },
+        { k: 'Revenue', v: '€200k', bg: '#16252F', c: '#7FE3DD', fs: '20px' },
+        { k: 'Midday solar bought for extra cycles', v: '−€20k', bg: '#16252F', c: '#FFB59E', fs: '16px' },
+        { k: 'O&M, insurance, end-of-life reserve', v: '−€41k', bg: '#16252F', c: '#FFB59E', fs: '16px' },
+        { k: 'PV park owner (10%)', v: '−€20k', bg: '#16252F', c: '#FFB59E', fs: '16px' },
+        { k: 'Energy X fees (0.4% + 8% share)', v: '−€20k', bg: '#16252F', c: '#FFB59E', fs: '16px' },
+        { k: 'To investors', v: '€98k', bg: '#2E4A5E', c: '#7FE3DD', fs: '24px' },
+        { k: 'Investor IRR', v: '7.6%', bg: '#2E4A5E', c: '#FFD27A', fs: '22px' }
+      ],
+      lastEvent: s.last, isFree: free, slideLabel: free ? 'Free play · ‹ back to slides' : (s.slide + 1) + ' / 10 · ' + cue.t,
+      notFree: !free,
+      freeGroups: [
+        { name: 'USER', c: '#A9C8F5', btns: [{ id: 'phone', label: 'Phone' }, { id: 'fund', label: 'Project page' }] },
+        { name: 'ADMIN', c: '#DCC8FF', btns: [{ id: 'build', label: 'New project' }, { id: 'pool', label: 'Pool' }, { id: 'ledger', label: 'Ledger' }] },
+        { name: 'PITCH', c: '#FFD983', btns: [{ id: 'biz', label: 'Business' }, { id: 'city', label: 'Smart City' }, { id: 'grid', label: 'Blackout' }] }
+      ].map(g => ({ name: g.name, c: g.c, btns: g.btns.map(b => { const on = b.id === 'phone' ? phOpen : s.panel === b.id; return { label: b.label, bg: on ? '#3FD0C9' : 'transparent', fg: on ? '#0B151D' : '#F4F8FA', go: () => (b.id === 'phone' ? (phOpen ? this.phoneClose() : this.phoneSet({ phase: 'open', app: 'home', busy: false })) : this.openPanel(b.id)) }; }) })),
+      dots: cues.map((q, i) => ({ label: 'Go to slide ' + (i + 1) + ': ' + q.t, w: !free && s.slide === i ? '20px' : '8px', c: !free && s.slide === i ? '#3FD0C9' : '#8FA9BB', go: () => this.go(i) })),
+      prev: () => (free ? this.go(9) : this.go(s.slide - 1)), next: () => (free ? null : this.go(s.slide + 1)),
+      playIcon: s.playing ? '❚❚' : '▶', playLabel: s.playing ? 'Pause' : 'Play',
+      toggle: () => this.setState({ playing: !s.playing }), reset: () => this.setState(this.fresh()),
+      speeds: [1, 4, 16].map(v => ({ label: v + '×', bg: s.speed === v ? '#3FD0C9' : 'transparent', fg: s.speed === v ? '#0B151D' : '#C6D3DC', pick: () => this.setState({ speed: v }) }))
+    };
+  }
+}
+</script>
+</body>
+</html>
