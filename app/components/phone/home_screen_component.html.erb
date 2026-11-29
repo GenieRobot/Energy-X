@@ -5,14 +5,14 @@
   </div>
   <div style="display:flex;gap:22px">
     <button class="ph-key" type="button" data-action="phone#app" data-phone-app-param="boc" aria-label="Open the BoC-style investing mock app" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:#F4F8FA;cursor:pointer">
-      <span style="width:84px;height:84px;border-radius:22px;background:#0E6B5A;display:flex;align-items:center;justify-content:center;font-family:Rajdhani;font-weight:700;font-size:28px">BoC</span>
+      <%= image_tag "phone/boc.png", alt: "", width: 84, height: 84, style: "width:84px;height:84px;border-radius:22px;display:block" %>
       <span style="font-size:13px;font-weight:600">Invest · mock</span>
     </button>
     <button class="ph-key" type="button" data-action="phone#app" data-phone-app-param="jinius" aria-label="Open the Jinius-style marketplace mock app" style="display:flex;flex-direction:column;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:#F4F8FA;cursor:pointer">
-      <span style="width:84px;height:84px;border-radius:22px;background:#1F6FD1;display:flex;align-items:center;justify-content:center;font-family:Rajdhani;font-weight:700;font-size:28px">Jinius</span>
+      <%= image_tag "phone/jinius.png", alt: "", width: 84, height: 84, style: "width:84px;height:84px;border-radius:22px;display:block" %>
       <span style="font-size:13px;font-weight:600">Market · mock</span>
     </button>
   </div>
   <div style="flex:1"></div>
-  <div style="font-size:11px;line-height:1.4;color:#9FB6C6">Mock apps. Every tap sends a request to the Bank of Cyprus or Jinius API, and the response updates the Energy X app. Simulated in this demo.</div>
+  <div style="font-size:11px;line-height:1.4;color:#9FB6C6">Mock apps. Every tap sends a request to the Bank of Cyprus or Jinius API, and the response updates the Energy X app.</div>
 </div>
