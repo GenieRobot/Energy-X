@@ -21,7 +21,7 @@ class EnergyX::ChainTest < ActiveSupport::TestCase
 
   teardown do
     EnergyX::Chain.transport = nil
-    %w[CHAIN_FROM CHAIN_CONTRACT CHAIN_RPC_URL].each { |k| ENV.delete(k) }
+    %w[CHAIN_FROM CHAIN_CONTRACT CHAIN_RPC_URL ENERGY_X_CHAIN_MODE].each { |k| ENV.delete(k) }
     ENV.update(@env)
   end
 
@@ -67,24 +67,21 @@ class EnergyX::ChainTest < ActiveSupport::TestCase
   end
 
   test "available? is false without any call when chain mode is off" do
-    EnergyX::Config.stub(:chain_live?, false) do
-      assert_not EnergyX::Chain.available?
-    end
+    ENV["ENERGY_X_CHAIN_MODE"] = "off"
+    assert_not EnergyX::Chain.available?
     assert_empty @calls
   end
 
   test "available? is true when live and eth_chainId answers" do
     EnergyX::Chain.transport = ->(_p) { { "result" => "0x7a69" } }
-    EnergyX::Config.stub(:chain_live?, true) do
-      assert EnergyX::Chain.available?
-    end
+    ENV["ENERGY_X_CHAIN_MODE"] = "live"
+    assert EnergyX::Chain.available?
   end
 
   test "available? is false when the transport fails" do
     EnergyX::Chain.transport = ->(_p) { raise Errno::ECONNREFUSED }
-    EnergyX::Config.stub(:chain_live?, true) do
-      assert_not EnergyX::Chain.available?
-    end
+    ENV["ENERGY_X_CHAIN_MODE"] = "live"
+    assert_not EnergyX::Chain.available?
   end
 
   private
