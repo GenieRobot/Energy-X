@@ -1,0 +1,14 @@
+/.git/
+/.bundle
+/.env*
+/config/master.key
+/config/credentials/*.key
+/log/*
+/tmp/*
+/storage/*
+/node_modules/
+/public/assets
+/chain/out
+/chain/cache
+/docs/integrations/source/
+/.github
