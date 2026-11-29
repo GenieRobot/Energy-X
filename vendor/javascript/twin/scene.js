@@ -363,7 +363,7 @@ function buildTown(scene, tex) {
   walls.castShadow = walls.receiveShadow = roofs.castShadow = true
   scene.add(walls, roofs)
 
-  const roofMark = new THREE.Mesh(new THREE.PlaneGeometry(apt.w - 0.6, apt.d - 0.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd34d, transparent: true, opacity: 0, depthWrite: false }))
+  const roofMark = new THREE.Mesh(new THREE.PlaneGeometry(apt.w - 0.6, apt.d - 0.6).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffc21a, transparent: true, opacity: 0, depthWrite: false }))
   roofMark.position.set(apt.x, z.h + 0.1 + apt.h + 0.03, apt.z)
   scene.add(roofMark)
 
@@ -503,7 +503,7 @@ function buildSky(scene) {
 const SHOTS = {
   wide: { pos: [-28, 64, 104], at: [4, 0, 4] },
   island: { pos: [-16, 112, 150], at: [2, 0, 4] },
-  apartment: { pos: [2, 24, 64], at: [24, 4, 12] },
+  apartment: { pos: [-10, 24, 62], at: [12, 4, 8] },
   solar: { pos: [-62, 40, 62], at: [-22, 0, 14] },
   site: { pos: [-36, 20, 52], at: [-14, 1, 19] },
   street: { pos: [12, 13, 44], at: [38, 3, 2] },
@@ -671,7 +671,7 @@ function apply(dt) {
   const arc = (hour - 6) / 13
   const elev = Math.sin(Math.PI * arc)
   const day = smooth(-0.04, 0.22, elev)
-  const golden = (1 - smooth(0.05, 0.5, elev)) * smooth(-0.12, 0.05, elev)
+  const golden = (1 - smooth(0.05, 0.62, elev)) * smooth(-0.12, 0.05, elev)
   const night = 1 - day
 
   const az = Math.PI * Math.min(1, Math.max(0, arc))
@@ -700,7 +700,7 @@ function apply(dt) {
   s.town.glowMat.opacity = s.lights * 0.9
 
   // Slide 1: the empty roof pulses.
-  s.town.roofMark.material.opacity = s.slide === "key" ? 0.45 + 0.35 * Math.sin(s.time * 3) : 0
+  s.town.roofMark.material.opacity = s.slide === "key" ? 0.6 + 0.3 * Math.sin(s.time * 3) : 0
 
   // Battery containers: one per live unit, growing in when it appears.
   const b = s.battery
