@@ -39,6 +39,16 @@ class PhoneTest < ViewComponent::SystemTestCase
     end
   end
 
+  test "Escape closes the phone when the focus is outside it" do
+    with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }, layout: "application") do |path|
+      visit path
+      open_phone(app: "home", left: 590)
+      assert_selector "#phone[data-phone-state=open]"
+      find("body").send_keys(:escape)
+      assert_selector "#phone[data-phone-state=hidden]", visible: :all
+    end
+  end
+
   test "Put away closes and Home returns to the home app" do
     with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }, layout: "application") do |path|
       visit path

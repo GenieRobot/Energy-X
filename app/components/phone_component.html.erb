@@ -1,6 +1,6 @@
 <div id="phone" class="ph ph-hidden" role="dialog" aria-label="Phone mockup with two mock apps"
      data-controller="phone phone-motion" data-phone-state="hidden" data-phone-app="home"
-     data-action="phone:open@document->phone#open phone:close@document->phone#close keydown->phone#key animationend->phone#finished"
+     data-action="phone:open@document->phone#open phone:close@document->phone#close keydown@window->phone#key animationend->phone#finished"
      style="position:absolute;left:70px;bottom:100px;width:366px;height:680px;perspective:1900px">
   <div class="ph-body" style="position:absolute;inset:0;transform-style:preserve-3d">
     <% layers.each do |layer| %>

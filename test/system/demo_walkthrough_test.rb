@@ -68,6 +68,15 @@ class DemoWalkthroughTest < ApplicationSystemTestCase
     assert_selector "[data-deck-target='switcher']", visible: true
     assert_no_selector "#status-line", visible: true
     assert_selector "[data-deck-target='free']", count: 8, visible: true
+
+    click_on "Phone"
+    assert_selector "[data-deck-target='free'][aria-pressed='true']", text: "Phone"
+    within("#phone") { click_on "Put away" }
+    assert_selector "[data-deck-target='free'][aria-pressed='false']", text: "Phone"
+
+    click_on "New project"
+    click_on "Launch project"
+    assert_selector "#project-page", text: "EX-02-B", visible: :all, wait: 10
   end
 
   private
