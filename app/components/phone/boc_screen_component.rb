@@ -5,10 +5,11 @@ module Phone
 
     attr_reader :event_key
 
-    def initialize(snapshot:, event_key:)
+    def initialize(snapshot:, event_key:, declined: nil)
       super()
       @snapshot = snapshot
       @event_key = event_key
+      @declined = declined
     end
 
     def project
@@ -36,8 +37,34 @@ module Phone
       "height:46px;border-radius:10px;border:1px solid #0E6B5A;background:#{chosen ? '#0E6B5A' : '#FFFFFF'};color:#{chosen ? '#FFFFFF' : '#14212B'};font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative"
     end
 
+    def declined?
+      @declined.present?
+    end
+
+    def declined_text
+      @declined
+    end
+
     def show_result?
-      boc.present? && boc["status"] == "completed"
+      boc.present? && !declined?
+    end
+
+    def completed?
+      boc["status"] == "completed"
+    end
+
+    def eleni_tokens
+      number_with_delimiter(@snapshot.dig("eleni", "tokens").to_i)
+    end
+
+    def other_head
+      "Not completed · #{boc['status']}"
+    end
+
+    def other_note
+      parts = [ ("HTTP #{boc['http_status']}" if boc["http_status"]), (boc["reference"].presence), mode_badge(boc["mode"]) ]
+      parts << boc["error"] if boc["error"].present?
+      parts.compact.join(" · ")
     end
 
     def result_head

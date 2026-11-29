@@ -1329,7 +1329,14 @@
  },
  "packs": {
   "customers": 402,
-  "reserved_wh_month": 90000000
+  "reserved_wh_month": 90000000,
+  "mine": [
+   {
+    "offer_id": "pkg-home-150kwh",
+    "lot_ref": "lot-000002",
+    "wh_month": 150000
+   }
+  ]
  },
  "api": {
   "boc": {

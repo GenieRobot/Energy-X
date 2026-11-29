@@ -11,7 +11,7 @@
 
 ## Payment (`Phone::PaymentsController#create`, T128)
 
-1. Validate `amount_eur`; find the focus project. No project → log `Declined · no open project`. Not `funding`, or amount above the remaining goal → log `Declined · amount would exceed the project target`, no provider call.
+1. Validate `amount_eur`; find the focus project. No project → log `Declined · no open project`. Not `funding` (goal reached) → no provider call, no contribution; the result card shows a warning card `Declined · funding goal reached · no payment made` in place of the green card, plus the log line. Every tap on a funding project is a separate payment (new `event_key` per response) and adds its amount to Ελένη's tokens; an amount above the remaining goal is capped to the remaining amount and the log says `€120 of €250 invested · goal reached`.
 2. `Providers::Operation.run(provider: "boc", action: "payment", event_key:, amount_cents:) { Providers::Boc.pay(amount_cents:, end_to_end_id: event_key, details: "Energy X #{project.code}") }` — outside any transaction.
 3. If the operation's status is `completed`: `Funding.contribute!(project:, who: "Ελένη (you)", kind: "you", amount_cents:, provider_operation:)`. This sets `seeded`. Any other status: no contribution.
 4. Respond with streams.
@@ -19,8 +19,8 @@
 | Status | Phone result card | Phone log (line 1 · line 2) |
 |---|---|---|
 | `completed` | `Reserved · €250 · <reference>` / `Held in custody at Bank of Cyprus until the project is funded` | `POST Bank of Cyprus API · /v1/payments → 201 Created` · `payment <reference> · held in custody` |
-| `pending`, `unknown` | unchanged | `Bank of Cyprus API · pending — check before retrying` · `<reference or event_key>` (red) |
-| `refused`, `failed` | unchanged | `Bank of Cyprus API · <http status> <error>` · `No payment made · nothing changed` (red) |
+| `pending`, `unknown` | warning card `Not completed · <status>` with `HTTP <status> · <reference> · <mode badge>` | `Bank of Cyprus API · pending — check before retrying` · `<reference or event_key>` (red) |
+| `refused`, `failed` | same warning card | `Bank of Cyprus API · <http status> <error>` · `No payment made · nothing changed` (red) |
 
 Page line (`project-page`, "BANK OF CYPRUS API · LAST RESPONSE", with mode badge): `201 Created · payment <reference> · €250.00 · held in custody until funded`, and after the project is live `… · confirmed · 250 tokens minted`.
 
@@ -33,7 +33,7 @@ Page line (`project-page`, "BANK OF CYPRUS API · LAST RESPONSE", with mode badg
 
 | Status | Offer card | Phone log |
 |---|---|---|
-| `completed` | tag `Reserved · <lot>`, button `Reserve again` | `POST Jinius API · order → 201` · `<reference> · <lot> · shown in the Energy X app` |
+| `completed` | tag `Reserved · <lot>` (newest lot of that offer, for every offer Ελένη reserved, from `packs.mine`), button `Reserve again`; reserving again adds another reservation | `POST Jinius API · order → 201` · `<reference> · <lot> · shown in the Energy X app` |
 | other | unchanged | `Jinius API · <status>` · `Nothing reserved` (red) |
 
 Page box (`pool`, "JINIUS API · LAST RESPONSE", with mode badge): `201 · <reference> · Home evening 150 kWh · <lot>` and `EnergyPass reserved · <customers> customers · <MWh> MWh a month`.
@@ -46,7 +46,8 @@ Page box (`pool`, "JINIUS API · LAST RESPONSE", with mode badge): `201 · <refe
 
 1. Payment €250, project funding and unseeded → one operation `completed`, one contribution of 25,000 cents, project `seeded`, streams target `phone-boc-result`, `phone-log`, `project-page`, `status-line`.
 2. Same `event_key` again → still one operation and one contribution; the adapter recorder saw one call.
-3. Payment when the project is `live` → no operation, log `Declined · amount would exceed the project target`.
+3. Payment when the project is `live` → no operation, declined card and log `Declined · funding goal reached · no payment made`.
+3a. Several payments on a funding project accumulate in Ελένη's tokens; a last payment above the remaining amount invests only the remaining amount. A non-completed provider result writes nothing and leaves the form usable.
 4. Adapter returns `unknown` → no contribution, log shows pending text.
 5. Order `pkg-home-150kwh` → one pack order of 150,000 Wh, `runs.state` entitlement 150,000, `pack_seeded` true.
 6. Order with an unknown offer → 422, no operation.

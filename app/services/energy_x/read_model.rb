@@ -45,7 +45,10 @@ module EnergyX
         "projects" => { "live" => Project.where(status: "live").count, "funding" => Project.where(status: "funding").count },
         "project" => project_section(state),
         "eleni" => { "tokens" => state["eleni_tokens"].to_i, "ert_wh" => state["ert"], "ert_issued_wh" => state["ert_issued"] },
-        "packs" => { "customers" => PackOrder.sum(:customers).to_i, "reserved_wh_month" => PackOrder.sum(:wh_month).to_i },
+        "packs" => {
+          "customers" => PackOrder.sum(:customers).to_i, "reserved_wh_month" => PackOrder.sum(:wh_month).to_i,
+          "mine" => PackOrder.where(kind: "you").order(:id).map { |o| { "offer_id" => o.offer_id, "lot_ref" => o.lot_ref, "wh_month" => o.wh_month } }
+        },
         "api" => (PROVIDERS.map(&:last) + [:open_meteo]).to_h { |key| [key.to_s, api_section(key.to_s)] },
         "blackout" => { "phase" => state.dig("blackout", "phase") || "none", "support_wh" => state["support_wh"] },
         "income" => income_section(state),
