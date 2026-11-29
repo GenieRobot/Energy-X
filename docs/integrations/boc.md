@@ -26,6 +26,19 @@ The following is the evidence page from v0.5, unchanged.
 
 **Evidence:** official 29-request Postman collection and V3 guide. [Collection](https://drive.google.com/file/d/1b-5WpcgvoAhzagQNY88kmV2yunUG2i9E/view) · [Environment](https://drive.google.com/file/d/1SATRAqqmK6R6tvT-Ta4m1dPfbKnp90n6/view) · [Guide](https://goo.gl/hSci2A) · [Portal](https://developer.bankofcyprus.com/)
 
+### Several prepared payments
+
+The live flow needs one bank approval per payment, so payments are prepared ahead of the pitch and each Invest tap executes one of them.
+
+| Command | What it does |
+|---|---|
+| `energy_x:boc:prepare[euros]` | Initiates a payment, appends it to the prepared list and prints its consent URL and payment id |
+| `energy_x:boc:confirm[code or redirect URL, payment id]` | Exchanges the code, marks that entry approved; the id may be omitted when exactly one entry is initiated |
+| `energy_x:boc:status` | Lists id, amount, state, expiry and whether each entry is usable now |
+| `energy_x:boc:clear` / `clear[all]` | Drops expired approved entries / everything |
+
+The list is a JSON file (default `tmp/boc_prepared.json`, mode 600, atomic writes; `BOC_PREPARED_PATH` moves it, for example onto a volume). `Boc.pay` picks the oldest approved, unexpired entry with exactly the requested amount, removes it under a file lock before sending, then executes it once. With no match it initiates a new payment, returns `pending` and does not store it.
+
 ## Flow and contract
 
 Sandbox PSD2 root from the guide is `https://sandbox-apis.bankofcyprus.com/df-boc-org-sb/sb/psd2`. Hard-allowlist that HTTPS host and validated prefix; redirects are rejected except for the explicitly user-driven consent. The collection includes PROD in its filename. Confirm the portal-approved environment with test app before any request.
