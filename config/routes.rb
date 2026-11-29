@@ -18,5 +18,8 @@ Rails.application.routes.draw do
     resources :projects, only: :create
   end
 
+  get "jinius/callbacks/log" => "jinius/callbacks#log", as: :jinius_callbacks_log, defaults: { format: "html" }
+  match "jinius/callbacks" => "jinius/callbacks#create", via: %i[get head post], as: :jinius_callbacks
+
   get "up" => "rails/health#show", as: :rails_health_check
 end

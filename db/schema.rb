@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_11_29_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -38,8 +38,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["dedupe_key"], name: "index_chain_ops_on_dedupe_key", unique: true
-    t.check_constraint "kind::text = ANY (ARRAY['mint'::character varying, 'anchor'::character varying]::text[])", name: "chain_ops_kind"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'confirmed'::character varying, 'failed'::character varying]::text[])", name: "chain_ops_status"
+    t.check_constraint "kind::text = ANY (ARRAY['mint'::character varying::text, 'anchor'::character varying::text])", name: "chain_ops_kind"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying::text, 'confirmed'::character varying::text, 'failed'::character varying::text])", name: "chain_ops_status"
   end
 
   create_table "contributions", force: :cascade do |t|
@@ -55,7 +55,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.index ["project_id"], name: "index_contributions_on_project_id"
     t.index ["provider_operation_id"], name: "index_contributions_on_provider_operation_id"
     t.check_constraint "amount_cents > 0", name: "contributions_amount_positive"
-    t.check_constraint "kind::text = ANY (ARRAY['you'::character varying, 'citizen'::character varying, 'company'::character varying, 'institution'::character varying]::text[])", name: "contributions_kind"
+    t.check_constraint "kind::text = ANY (ARRAY['you'::character varying::text, 'citizen'::character varying::text, 'company'::character varying::text, 'institution'::character varying::text])", name: "contributions_kind"
+  end
+
+  create_table "jinius_callbacks", force: :cascade do |t|
+    t.datetime "received_at", null: false
+    t.string "http_method", null: false
+    t.string "content_type"
+    t.jsonb "headers", default: {}, null: false
+    t.jsonb "query", default: {}, null: false
+    t.text "body"
+    t.jsonb "parsed"
+    t.string "remote_ip"
+    t.boolean "truncated", default: false, null: false
+    t.boolean "secret_seen", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["received_at"], name: "index_jinius_callbacks_on_received_at"
   end
 
   create_table "ledger_events", force: :cascade do |t|
@@ -78,7 +94,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.datetime "updated_at", null: false
     t.index ["lot_ref"], name: "index_pack_orders_on_lot_ref", unique: true
     t.index ["provider_operation_id"], name: "index_pack_orders_on_provider_operation_id"
-    t.check_constraint "kind::text = ANY (ARRAY['you'::character varying, 'crowd'::character varying]::text[])", name: "pack_orders_kind"
+    t.check_constraint "kind::text = ANY (ARRAY['you'::character varying::text, 'crowd'::character varying::text])", name: "pack_orders_kind"
   end
 
   create_table "projects", force: :cascade do |t|
@@ -98,9 +114,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.datetime "updated_at", null: false
     t.index ["slug"], name: "index_projects_on_slug", unique: true
     t.index ["token_id"], name: "index_projects_on_token_id", unique: true
-    t.check_constraint "category::text = ANY (ARRAY['B'::character varying, 'C'::character varying]::text[])", name: "projects_category"
+    t.check_constraint "category::text = ANY (ARRAY['B'::character varying::text, 'C'::character varying::text])", name: "projects_category"
     t.check_constraint "raised_cents <= goal_cents", name: "projects_raised_within_goal"
-    t.check_constraint "status::text = ANY (ARRAY['funding'::character varying, 'live'::character varying]::text[])", name: "projects_status"
+    t.check_constraint "status::text = ANY (ARRAY['funding'::character varying::text, 'live'::character varying::text])", name: "projects_status"
   end
 
   create_table "provider_operations", force: :cascade do |t|
@@ -120,9 +136,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["provider", "event_key"], name: "index_provider_operations_on_provider_and_event_key", unique: true
-    t.check_constraint "mode::text = ANY (ARRAY['live'::character varying, 'simulated'::character varying]::text[])", name: "provider_operations_mode"
-    t.check_constraint "provider::text = ANY (ARRAY['boc'::character varying, 'jinius'::character varying, 'nokia'::character varying]::text[])", name: "provider_operations_provider"
-    t.check_constraint "status::text = ANY (ARRAY['completed'::character varying, 'pending'::character varying, 'refused'::character varying, 'unknown'::character varying, 'failed'::character varying]::text[])", name: "provider_operations_status"
+    t.check_constraint "mode::text = ANY (ARRAY['live'::character varying::text, 'simulated'::character varying::text])", name: "provider_operations_mode"
+    t.check_constraint "provider::text = ANY (ARRAY['boc'::character varying::text, 'jinius'::character varying::text, 'nokia'::character varying::text])", name: "provider_operations_provider"
+    t.check_constraint "status::text = ANY (ARRAY['completed'::character varying::text, 'pending'::character varying::text, 'refused'::character varying::text, 'unknown'::character varying::text, 'failed'::character varying::text])", name: "provider_operations_status"
   end
 
   create_table "runs", force: :cascade do |t|
