@@ -117,7 +117,9 @@ export default class extends Controller {
 
   scale() {
     const factor = Math.min(window.innerWidth / STAGE.width, window.innerHeight / STAGE.height)
-    this.element.style.transform = `scale(${factor})`
+    const x = (window.innerWidth - STAGE.width * factor) / 2
+    const y = (window.innerHeight - STAGE.height * factor) / 2
+    this.element.style.transform = `translate(${x}px, ${y}px) scale(${factor})`
   }
 
   initialWindow() {

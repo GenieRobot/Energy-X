@@ -1,5 +1,5 @@
 /* Page-level rules of the demo page (T127): stage, twin background, overlays, blackout, free-play panels. */
-body:has(> main#demo){overflow:hidden}
+body:has(> main#demo){overflow:hidden;background:#4E6B7E}
 /* The 1600 x 900 stage; the clock scales it to the window with one transform. */
 main#demo{position:relative;width:1600px;height:900px;overflow:hidden;transform-origin:0 0;background:#4E6B7E}
 

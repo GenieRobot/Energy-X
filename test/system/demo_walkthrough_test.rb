@@ -66,6 +66,8 @@ class DemoWalkthroughTest < ApplicationSystemTestCase
     click_on "Next slide"
     assert_selector "#demo[data-deck-mode-value='free']"
     assert_selector "[data-deck-target='switcher']", visible: true
+    assert_no_selector "#status-line", visible: true
+    assert_selector "[data-deck-target='free']", count: 8, visible: true
   end
 
   private
