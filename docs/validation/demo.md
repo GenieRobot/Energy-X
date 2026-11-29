@@ -7,7 +7,7 @@
 1. Seed. Step index 192, no project, curtailed over the last 24 h is 12,455,010 Wh.
 2. Create the demo project. Advance 20 beats: raised stays 0 (the crowd waits).
 3. Phone payment €250, simulated. One `provider_operations` row, one contribution, project `seeded`. The same `event_key` again: still one of each.
-4. Advance beats until `live`: at most 12 beats; raised is exactly 100,000,000 cents; one audit record `Mint`; `units` is 1; a payment now is refused and changes nothing.
+4. Advance beats until `live`: at most 12 beats; raised is exactly 100,000,000 cents; one audit record `Mint`; `units` is 1; a €250 payment now succeeds: raised stays 100,000,000 cents, Ελένη's tokens rise by 250 and the crowd allocation shrinks by €250.
 5. Advance two days. Each closed day after the first: charged in 5,000,009 Wh, curtailed 7,455,001 Wh.
 6. Phone order `pkg-home-150kwh`, simulated. Ελένη's entitlement is 150,000 Wh. Advance beats until reserved Wh is 90,000,000 (at most 12 beats).
 7. Advance three days. Checks: conservation, entitlement and hash chain all true; packs delivered on a full day is 3,000,004 Wh.

@@ -47,6 +47,60 @@ module EnergyX
       end
     end
 
+    # Ελένη's payment no longer fits under the goal: the bank has taken the full amount,
+    # so the part that does not fit is taken over from the crowd allocation.
+    def take_over!(project:, who:, amount_cents:, provider_operation: nil)
+      raise Refused, "amount must be positive" unless amount_cents.positive?
+
+      Project.transaction do
+        run = demo_run.lock!
+        project = Project.lock.find(project.id)
+        was_live = project.status == "live"
+        excess = [ amount_cents - (project.goal_cents - project.raised_cents), 0 ].max
+        released = release_crowd!(project, excess)
+        raise Refused, "the crowd holds too little to take over" if released < excess
+
+        euros = amount_cents / 100
+        seq = Audit.record(
+          kind: "Purchase", text: "#{who} · €#{delimit(euros)} · #{project.code} · allocation taken over from the crowd",
+          step: run.step_index
+        ).seq
+        contribution = project.contributions.create!(
+          who: who, kind: "you", amount_cents: amount_cents, wallet: wallet_for(who),
+          provider_operation: provider_operation, audit_seq: seq
+        )
+        project.raised_cents += amount_cents - excess
+        project.holders_count = project.contributions.count
+        project.seeded = true
+        state = run.state.dup
+        state["eleni_tokens"] = state.fetch("eleni_tokens", 0) + euros
+        LedgerEvent.create!(step: run.step_index, kind: "Contribution",
+                            text: "#{who} · €#{delimit(euros)} · #{project.code} · allocation taken over from the crowd")
+        go_live!(project, state, run.step_index) if project.status == "funding" && project.raised_cents >= project.goal_cents
+        project.save!
+        run.state = state
+        run.save!
+        if was_live
+          ChainSync.create_op("mint", "mint:#{contribution.id}",
+                              wallet: contribution.wallet, token_id: project.token_id, euros: euros)
+        end
+        contribution
+      end
+    end
+
+    # Takes cents off crowd contributions, largest first; returns what was taken.
+    def release_crowd!(project, cents)
+      left = cents
+      project.contributions.where.not(kind: "you").order(amount_cents: :desc, id: :asc).each do |c|
+        break if left.zero?
+
+        cut = [ c.amount_cents, left ].min
+        cut == c.amount_cents ? c.destroy! : c.update!(amount_cents: c.amount_cents - cut)
+        left -= cut
+      end
+      cents - left
+    end
+
     def crowd_step!(run:)
       Project.transaction do
         run.lock!

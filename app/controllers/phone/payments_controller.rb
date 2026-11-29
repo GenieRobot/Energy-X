@@ -13,14 +13,12 @@ module Phone
       project = EnergyX::Funding.focus_project
       replay = ProviderOperation.find_by(provider: PROVIDER, event_key: event_key)
 
-      if replay
-        @log = pay(project, replay.amount_cents || requested_cents, requested_cents, event_key)
-      elsif project.nil? || project.status != "funding" || project.goal_cents <= project.raised_cents
-        @log = declined_log(project)
-      else
-        # The last payment is capped to what is still open.
-        @log = pay(project, [ requested_cents, project.goal_cents - project.raised_cents ].min, requested_cents, event_key)
-      end
+      @log =
+        if project.nil?
+          declined_log
+        else
+          pay(project, replay&.amount_cents || requested_cents, event_key)
+        end
       @declined = @log[:declined]
 
       @snapshot = EnergyX::Snapshot.new(EnergyX::ReadModel.call)
@@ -30,28 +28,27 @@ module Phone
 
     private
 
-    def declined_log(project)
-      text = project ? "Declined · funding goal reached · no payment made" : "Declined · no open project · no payment made"
+    def declined_log
+      text = "Declined · no open project · no payment made"
       { line1: text, line2: "No payment made · nothing changed", ok: false, declined: text }
     end
 
     # The provider call runs outside any transaction; the contribution follows in Funding's own.
-    def pay(project, amount_cents, requested_cents, event_key)
+    def pay(project, amount_cents, event_key)
       operation = EnergyX::Providers::Operation.run(provider: PROVIDER, action: "payment", event_key: event_key, amount_cents: amount_cents) do
         EnergyX::Providers::Boc.pay(amount_cents: amount_cents, end_to_end_id: event_key, details: "Energy X #{project.code}")
       end
 
       if operation.status == "completed"
-        begin
-          unless Contribution.exists?(provider_operation_id: operation.id)
+        unless Contribution.exists?(provider_operation_id: operation.id)
+          if project.status == "funding" && amount_cents <= project.goal_cents - project.raised_cents
             EnergyX::Funding.contribute!(project: project, who: "Ελένη (you)", kind: "you", amount_cents: amount_cents, provider_operation: operation)
+          else
+            EnergyX::Funding.take_over!(project: project, who: "Ελένη (you)", amount_cents: amount_cents, provider_operation: operation)
           end
-        rescue EnergyX::Funding::Refused
-          return declined_log(project)
         end
-        invested = amount_cents < requested_cents ? "€#{amount_cents / 100} of €#{requested_cents / 100} invested · goal reached · " : ""
         { line1: "POST Bank of Cyprus API · /v1/payments → #{operation.http_status || 201} Created",
-          line2: "#{invested}payment #{operation.reference} · held in custody", ok: true }
+          line2: "payment #{operation.reference} · held in custody", ok: true }
       elsif %w[pending unknown].include?(operation.status)
         { line1: "Bank of Cyprus API · pending — check before retrying", line2: operation.reference.presence || event_key, ok: false }
       else

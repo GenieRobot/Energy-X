@@ -11,9 +11,9 @@
 
 ## Payment (`Phone::PaymentsController#create`, T128)
 
-1. Validate `amount_eur`; find the focus project. No project → log `Declined · no open project`. Not `funding` (goal reached) → no provider call, no contribution; the result card shows a warning card `Declined · funding goal reached · no payment made` in place of the green card, plus the log line. Every tap on a funding project is a separate payment (new `event_key` per response) and adds its amount to Ελένη's tokens; an amount above the remaining goal is capped to the remaining amount and the log says `€120 of €250 invested · goal reached`.
+1. Validate `amount_eur`; find the focus project. No project → log `Declined · no open project`. Every tap is a separate payment (new `event_key` per response) for the full tapped amount, also when the project is funded/live or the remaining amount is smaller: the bank is always called and a `completed` result adds the full amount to Ελένη's tokens. There is no "goal reached" decline.
 2. `Providers::Operation.run(provider: "boc", action: "payment", event_key:, amount_cents:) { Providers::Boc.pay(amount_cents:, end_to_end_id: event_key, details: "Energy X #{project.code}") }` — outside any transaction.
-3. If the operation's status is `completed`: `Funding.contribute!(project:, who: "Ελένη (you)", kind: "you", amount_cents:, provider_operation:)`. This sets `seeded`. Any other status: no contribution.
+3. If the operation's status is `completed`: `Funding.contribute!(project:, who: "Ελένη (you)", kind: "you", amount_cents:, provider_operation:)` when the amount fits under the goal, otherwise `Funding.take_over!(project:, who:, amount_cents:, provider_operation:)`: in one transaction it reduces crowd contributions (largest first, zero rows deleted) by the part that does not fit, writes Ελένη's full contribution, keeps `raised_cents` at the goal, adds the tokens, writes the audit record and ledger event `… · allocation taken over from the crowd`, and (project already live) adds a pending `mint:<contribution id>` chain row. The project stays `live`. Both set `seeded`. Any other status: no contribution.
 4. Respond with streams.
 
 | Status | Phone result card | Phone log (line 1 · line 2) |
@@ -46,8 +46,8 @@ Page box (`pool`, "JINIUS API · LAST RESPONSE", with mode badge): `201 · <refe
 
 1. Payment €250, project funding and unseeded → one operation `completed`, one contribution of 25,000 cents, project `seeded`, streams target `phone-boc-result`, `phone-log`, `project-page`, `status-line`.
 2. Same `event_key` again → still one operation and one contribution; the adapter recorder saw one call.
-3. Payment when the project is `live` → no operation, declined card and log `Declined · funding goal reached · no payment made`.
-3a. Several payments on a funding project accumulate in Ελένη's tokens; a last payment above the remaining amount invests only the remaining amount. A non-completed provider result writes nothing and leaves the form usable.
+3. Payment when the project is `live` → one operation, Ελένη's tokens rise by the full amount, `raised_cents` unchanged at the goal, crowd contributions shrink by the same total, normal success card and log.
+3a. Several payments on a funding project accumulate in Ελένη's tokens; a payment above the remaining amount is taken in full, the excess taken over from the crowd. A non-completed provider result writes nothing and leaves the form usable.
 4. Adapter returns `unknown` → no contribution, log shows pending text.
 5. Order `pkg-home-150kwh` → one pack order of 150,000 Wh, `runs.state` entitlement 150,000, `pack_seeded` true.
 6. Order with an unknown offer → 422, no operation.
