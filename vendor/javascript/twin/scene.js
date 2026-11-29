@@ -32,9 +32,9 @@ function fbm(x, z) {
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t) }
 
 const ZONES = {
-  solar: { x: -30, z: 14, rx: 17, rz: 11, h: 1.6 },
-  battery: { x: -5, z: 24, rx: 10, rz: 8, h: 1.6 },
-  substation: { x: 7, z: 9, rx: 7, rz: 6, h: 1.7 },
+  solar: { x: -30, z: 14, rx: 21, rz: 14, h: 1.6 },
+  battery: { x: -5, z: 24, rx: 12, rz: 9, h: 1.6 },
+  substation: { x: 7, z: 9, rx: 8, rz: 6.5, h: 1.7 },
   town: { x: 38, z: 6, rx: 22, rz: 17, h: 1.8 }
 }
 
@@ -52,7 +52,7 @@ function heightAt(x, z) {
   h += (fbm(x * 0.16, z * 0.16) - 0.45) * 1.8 * smooth(0, 0.2, land)
   for (const zone of Object.values(ZONES)) {
     const e = Math.hypot((x - zone.x) / zone.rx, (z - zone.z) / zone.rz)
-    const w = 1 - smooth(0.75, 1.15, e)
+    const w = 1 - smooth(1.0, 1.4, e)
     if (w > 0 && land > 0) h = h * (1 - w) + zone.h * w
   }
   return h
