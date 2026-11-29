@@ -1,0 +1,14 @@
+<div class="hx gl fd" style="position:absolute;left:16px;top:150px;width:700px;padding:22px 26px;display:flex;flex-direction:column;gap:14px">
+  <div style="font-family:Rajdhani;font-weight:700;font-size:32px;line-height:1.1">Cyprus throws away <span style="color:#FFB59E">almost half</span> of its distributed solar.</div>
+  <div style="display:flex;align-items:flex-end;gap:14px;height:230px;padding-top:10px">
+    <% bars.each do |bar| %>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:100%">
+        <div style="font-family:Rajdhani;font-weight:700;font-size:24px"><%= bar[:v] %></div>
+        <div style="width:100%;height:<%= bar[:h] %>px;border-radius:4px 4px 0 0;background:<%= bar[:c] %>"></div>
+        <div style="font-size:13px;color:#C6D3DC"><%= bar[:y] %></div>
+      </div>
+    <% end %>
+  </div>
+  <div style="font-size:13px;color:#E3ECF2">Share of distribution-connected renewable energy curtailed · 2025: 306 GWh ≈ 51,000 homes for a year</div>
+  <div style="font-size:11px;color:#C6D3DC">CyprusGrid via pv magazine (2022–2025, Jan–May 2026) · homes: Cyprus Mail</div>
+</div>
