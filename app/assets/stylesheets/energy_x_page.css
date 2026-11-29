@@ -13,6 +13,9 @@ main#demo > #fault-overlay{position:absolute;inset:0;background:#02040A;opacity:
 main#demo > #fault-spark{position:absolute;left:700px;top:250px;width:60px;height:60px;opacity:0;pointer-events:none}
 main#demo[data-blackout-phase="fault"] > #fault-overlay{opacity:.75}
 main#demo[data-blackout-phase="fault"] > #fault-spark{opacity:1}
+/* Live 3D island: the scene draws its own night and blackout, so the flat tints step back. */
+main#demo > #twin[data-twin-live] ~ #night-overlay{display:none}
+main#demo[data-blackout-phase="fault"] > #twin[data-twin-live] ~ #fault-overlay{opacity:.3}
 
 /* Phone screens: one visible at a time (phone controller sets hidden). */
 main#demo [data-phone-screen]{flex:1;min-height:0;display:flex;flex-direction:column}
