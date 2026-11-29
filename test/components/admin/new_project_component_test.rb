@@ -24,6 +24,13 @@ class Admin::NewProjectComponentTest < ViewComponent::TestCase
     assert_selector "[data-sites='C']", text: "Free site"
   end
 
+  test "exactly one site is checked, in the first category, so the default launch is valid" do
+    render_inline(Admin::NewProjectComponent.new)
+
+    assert_selector "input[name=site][checked]", count: 1
+    assert_selector "[data-sites='B'] input[name=site][checked][value='Next to PV plant 1']"
+  end
+
   test "goal is capacity times 200,000 euro per MWh" do
     render_inline(Admin::NewProjectComponent.new)
 
