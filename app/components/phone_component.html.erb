@@ -1,0 +1,23 @@
+<div id="phone" class="ph ph-hidden" role="dialog" aria-label="Phone mockup with two mock apps"
+     data-controller="phone phone-motion" data-phone-state="hidden" data-phone-app="home"
+     data-action="phone:open@document->phone#open phone:close@document->phone#close keydown->phone#key animationend->phone#finished"
+     style="position:absolute;left:70px;bottom:100px;width:366px;height:680px;perspective:1900px">
+  <div class="ph-body" style="position:absolute;inset:0;transform-style:preserve-3d">
+    <% layers.each do |layer| %>
+      <div class="ph-layer" aria-hidden="true" style="position:absolute;inset:0;border-radius:56px;background:<%= layer[:color] %>;transform:translateZ(<%= layer[:z] %>)"></div>
+    <% end %>
+    <div class="ph-face" style="position:absolute;inset:0;border-radius:56px;background:#0B1218;box-shadow:inset 0 0 0 2px #4A5C6A;padding:13px;box-sizing:border-box">
+      <div class="ph-screen" style="width:100%;height:100%;border-radius:44px;overflow:hidden;background:#F4F6F8;color:#14212B;display:flex;flex-direction:column">
+        <%= content %>
+        <div id="phone-log" style="padding:7px 14px;background:#14212B;color:#F4F8FA;font-family:'JetBrains Mono';font-size:10px;line-height:1.45">
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">No request sent yet</div>
+          <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#9FB6C6">Requests go to the Bank of Cyprus and Jinius APIs</div>
+        </div>
+        <div style="display:flex;gap:8px;padding:8px 16px 14px;background:#14212B">
+          <button type="button" class="ph-key" data-action="phone#home" style="flex:1;height:44px;border-radius:22px;border:1px solid #6A889E;background:transparent;color:#F4F8FA;font-weight:600;font-size:13px;cursor:pointer">Home</button>
+          <button type="button" class="ph-key" data-action="phone#close" style="flex:1;height:44px;border-radius:22px;border:1px solid #6A889E;background:transparent;color:#F4F8FA;font-weight:600;font-size:13px;cursor:pointer">Put away</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
