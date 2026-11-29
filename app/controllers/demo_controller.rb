@@ -17,6 +17,6 @@ class DemoController < ApplicationController
 
   # One fresh idempotency key per offer and page render.
   def jinius_event_keys
-    Phone::JiniusScreenComponent::OFFERS.to_h { |offer| [ offer[:id], SecureRandom.uuid ] }
+    Phone::JiniusScreenComponent::OFFERS.to_h { |offer| [ offer[:id], SecureRandom.hex(8) ] }
   end
 end

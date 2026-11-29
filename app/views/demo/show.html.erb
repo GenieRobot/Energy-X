@@ -41,7 +41,7 @@
 
   <%= render PhoneComponent.new do %>
     <div data-phone-screen="home"><%= render Phone::HomeScreenComponent.new %></div>
-    <div data-phone-screen="boc" hidden><%= render Phone::BocScreenComponent.new(snapshot: @snapshot, event_key: SecureRandom.uuid) %></div>
+    <div data-phone-screen="boc" hidden><%= render Phone::BocScreenComponent.new(snapshot: @snapshot, event_key: SecureRandom.hex(8)) %></div>
     <div data-phone-screen="jinius" hidden><%= render Phone::JiniusScreenComponent.new(snapshot: @snapshot, event_keys: jinius_event_keys) %></div>
   <% end %>
 
