@@ -4,11 +4,11 @@
       data-clock-speed="4" data-clock-playing="true"
       data-has-battery="<%= @snapshot.dig("pool", "units").to_i.positive? %>"
       data-blackout-phase="<%= @snapshot.dig("blackout", "phase") || "none" %>">
-  <div id="twin" data-deck-target="twin" aria-hidden="true">
+  <%= tag.div id: "twin", aria: { hidden: true }, data: { deck_target: "twin", **(twin_3d? ? { controller: "twin", twin_3d: "on" } : {}) } do %>
     <% twin_images.each do |name, path| %>
       <%= image_tag path, alt: "", width: 1600, height: 900, data: { twin: name } %>
     <% end %>
-  </div>
+  <% end %>
   <div id="night-overlay" data-clock-target="night" aria-hidden="true"></div>
   <div id="fault-overlay" aria-hidden="true"></div>
   <div id="fault-spark" aria-hidden="true">
