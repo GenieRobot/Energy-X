@@ -19,7 +19,8 @@ class RunsController < ApplicationController
   end
 
   def blackout
-    EnergyX::Blackout.trigger!(run)
+    # Lock and reload: a stale copy would write an old engine state over a beat committed meanwhile.
+    Run.transaction { EnergyX::Blackout.trigger!(run.lock!) }
     render_streams
   end
 
