@@ -2,7 +2,7 @@
 
 ## Status
 
-The handoff documents contain no Jinius HTTP contract: no routes, authentication or payloads. The project owner holds the technical guide and credentials. T114 therefore starts by reading `docs/integrations/source/jinius-technical-guide.pdf` and writing the section below. Nothing may be implemented that the guide does not document.
+The handoff documents contain no Jinius HTTP contract: no routes, authentication or payloads. The project owner holds the technical guide and credentials. T114 was to start from `docs/integrations/source/jinius-technical-guide.pdf` and writing the section below. The guide was not available to T114 and no credentials exist, so the contract table below is unfilled and only the simulated path is implemented. In `live` mode the adapter makes no call and returns a `failed` result with the error `Jinius live contract not documented: no technical guide supplied`; it never fakes success and invents no endpoints. Nothing may be implemented that the guide does not document.
 
 ## Contract used by Energy X (T114 fills this in from the guide)
 
