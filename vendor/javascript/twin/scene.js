@@ -93,7 +93,7 @@ function buildTerrain(scene) {
   geo.computeVertexNormals()
   const colors = new Float32Array(pos.count * 3)
   const sand = color(0.86, 0.76, 0.55), wet = color(0.72, 0.8, 0.7), rock = color(0.8, 0.68, 0.52)
-  const grass = color(0.5, 0.64, 0.24), dry = color(0.74, 0.68, 0.34), forest = color(0.3, 0.48, 0.2)
+  const grass = color(0.4, 0.6, 0.16), dry = color(0.64, 0.62, 0.26), forest = color(0.22, 0.42, 0.14)
   const c = new THREE.Color(), a = new THREE.Vector3(), b = new THREE.Vector3(), d = new THREE.Vector3()
   for (let i = 0; i < pos.count; i += 3) {
     a.fromBufferAttribute(pos, i); b.fromBufferAttribute(pos, i + 1); d.fromBufferAttribute(pos, i + 2)
@@ -102,7 +102,7 @@ function buildTerrain(scene) {
     const n = fbm(cx * 0.12, cz * 0.12)
     if (y < -0.4) c.copy(wet).lerp(color(0.2, 0.35, 0.45), smooth(-0.4, -6, y))
     else if (y < 1.15) c.copy(sand)
-    else if (Math.abs(ny) < 0.78 || y > 19) c.copy(rock).multiplyScalar(0.92 + n * 0.16)
+    else if (Math.abs(ny) < 0.6 || y > 25) c.copy(rock).multiplyScalar(0.92 + n * 0.16)
     else c.copy(grass).lerp(dry, smooth(0.35, 0.7, n)).lerp(forest, smooth(6, 16, y) * 0.8)
     const jitter = 0.94 + hash(cx, cz) * 0.1
     for (let k = 0; k < 3; k++) { colors[(i + k) * 3] = c.r * jitter; colors[(i + k) * 3 + 1] = c.g * jitter; colors[(i + k) * 3 + 2] = c.b * jitter }
@@ -112,17 +112,16 @@ function buildTerrain(scene) {
   mesh.receiveShadow = true
   scene.add(mesh)
 
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400).rotateX(-Math.PI / 2),
+  const sea = new THREE.Mesh(new THREE.CircleGeometry(2600, 48).rotateX(-Math.PI / 2),
     new THREE.MeshStandardMaterial({ color: color(0.08, 0.42, 0.62), roughness: 0.25, metalness: 0.05, transparent: true, opacity: 0.84 }))
   sea.position.y = 0
-  sea.receiveShadow = true
   scene.add(sea)
   return { sea }
 }
 
 function pad(scene, zone, w, d, col) {
   const m = new THREE.Mesh(new THREE.BoxGeometry(w, 0.3, d), new THREE.MeshStandardMaterial({ color: col, roughness: 0.9 }))
-  m.position.set(zone.x, zone.h + 0.05, zone.z)
+  m.position.set(zone.x, zone.h + 0.3, zone.z)
   m.receiveShadow = true
   scene.add(m)
   return m
@@ -142,7 +141,7 @@ function fence(scene, x, z, w, d, y) {
 
 function buildSolar(scene) {
   const z = ZONES.solar
-  pad(scene, z, 30, 19, 0x9a9a92)
+  pad(scene, z, 30, 19, 0xa09d90)
   fence(scene, z.x, z.z, 30.5, 19.5, z.h)
   const rows = 7, cols = 6
   const geo = new THREE.BoxGeometry(4.0, 0.12, 1.7)
@@ -151,7 +150,7 @@ function buildSolar(scene) {
   const m = new THREE.Matrix4(), q = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.42, 0, 0))
   let i = 0
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-    m.compose(new THREE.Vector3(z.x - 11.5 + c * 4.6, z.h + 1.0, z.z - 7 + r * 2.35), q, new THREE.Vector3(1, 1, 1))
+    m.compose(new THREE.Vector3(z.x - 11.5 + c * 4.6, z.h + 1.15, z.z - 7 + r * 2.35), q, new THREE.Vector3(1, 1, 1))
     mesh.setMatrixAt(i++, m)
   }
   mesh.castShadow = true
@@ -479,7 +478,7 @@ function scatter(scene) {
 
 function buildSky(scene) {
   const uniforms = { top: { value: new THREE.Color() }, bottom: { value: new THREE.Color() } }
-  const sky = new THREE.Mesh(new THREE.SphereGeometry(1500, 32, 16), new THREE.ShaderMaterial({
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(3200, 32, 16), new THREE.ShaderMaterial({
     uniforms, side: THREE.BackSide, depthWrite: false, fog: false,
     vertexShader: "varying vec3 vP; void main(){ vP = (modelMatrix * vec4(position,1.0)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }",
     fragmentShader: "uniform vec3 top; uniform vec3 bottom; varying vec3 vP; void main(){ float h = normalize(vP - cameraPosition).y; float t = smoothstep(-0.05, 0.45, h); gl_FragColor = vec4(mix(bottom, top, t), 1.0); }"
@@ -490,7 +489,7 @@ function buildSky(scene) {
   const stars = []
   for (let i = 0; i < 500; i++) {
     const a = random() * Math.PI * 2, e = 0.12 + random() * 1.3
-    stars.push(Math.cos(a) * Math.cos(e) * 1200, Math.sin(e) * 1200, Math.sin(a) * Math.cos(e) * 1200)
+    stars.push(Math.cos(a) * Math.cos(e) * 3000, Math.sin(e) * 3000, Math.sin(a) * Math.cos(e) * 3000)
   }
   const geo = new THREE.BufferGeometry()
   geo.setAttribute("position", new THREE.Float32BufferAttribute(stars, 3))
@@ -503,12 +502,12 @@ function buildSky(scene) {
 
 const SHOTS = {
   wide: { pos: [-28, 64, 104], at: [4, 0, 4] },
-  island: { pos: [-20, 150, 190], at: [0, 0, 0] },
-  apartment: { pos: [8, 15, 44], at: [25, 6, 16] },
+  island: { pos: [-16, 112, 150], at: [2, 0, 4] },
+  apartment: { pos: [2, 24, 64], at: [24, 4, 12] },
   solar: { pos: [-62, 40, 62], at: [-22, 0, 14] },
   site: { pos: [-36, 20, 52], at: [-14, 1, 19] },
-  street: { pos: [18, 6, 30], at: [40, 3, 2] },
-  grid: { pos: [-8, 20, 44], at: [18, 4, 2] },
+  street: { pos: [12, 13, 44], at: [38, 3, 2] },
+  grid: { pos: [-14, 30, 52], at: [20, 3, 0] },
   battery: { pos: [-5, 16, 46], at: [-5, 2, 24], orbit: 0.12 },
   pan: { pos: [-40, 60, 96], at: [0, 0, 4], pan: 0.6 }
 }
@@ -530,7 +529,7 @@ export function mount(element) {
 
   const scene = new THREE.Scene()
   scene.fog = new THREE.Fog(0xbfd8e6, 170, 520)
-  const camera = new THREE.PerspectiveCamera(38, (canvas.clientWidth || W) / (canvas.clientHeight || H), 0.5, 4000)
+  const camera = new THREE.PerspectiveCamera(38, (canvas.clientWidth || W) / (canvas.clientHeight || H), 0.5, 7000)
 
   const hemi = new THREE.HemisphereLight(0xcfe3ff, 0x7a6a4a, 1.0)
   const sun = new THREE.DirectionalLight(0xffffff, 2.6)
@@ -669,7 +668,7 @@ function apply(dt) {
   if (dt === 0) s.minute = s.targetMinute
   const hour = s.minute / 60
 
-  const arc = (hour - 6) / 13.5
+  const arc = (hour - 6) / 13
   const elev = Math.sin(Math.PI * arc)
   const day = smooth(-0.04, 0.22, elev)
   const golden = (1 - smooth(0.05, 0.5, elev)) * smooth(-0.12, 0.05, elev)
@@ -680,10 +679,10 @@ function apply(dt) {
   s.sun.target.position.set(0, 0, 0)
   s.sun.color.copy(WARM).lerp(ORANGE, golden)
   s.sun.intensity = 2.7 * day
-  s.moon.intensity = 0.55 * night
+  s.moon.intensity = 0.9 * night
   s.hemi.color.setRGB(0.8, 0.88, 1.0).lerp(color(0.32, 0.4, 0.75), night)
   s.hemi.groundColor.setRGB(0.5, 0.43, 0.3).lerp(color(0.07, 0.08, 0.16), night)
-  s.hemi.intensity = 1.1 - night * 0.45
+  s.hemi.intensity = 1.1 - night * 0.3
 
   const top = DAY_TOP.clone().lerp(GOLD_TOP, golden).lerp(NIGHT_TOP, night)
   const bottom = DAY_BOTTOM.clone().lerp(GOLD_BOTTOM, golden).lerp(NIGHT_BOTTOM, night)
@@ -697,7 +696,7 @@ function apply(dt) {
   const want = s.phase === "fault" ? 0 : smooth(0.35, 0.8, night)
   s.lights += (want - s.lights) * Math.min(1, dt * (s.phase === "fault" ? 8 : 2.5))
   if (dt === 0) s.lights = want
-  s.town.litMat.emissiveIntensity = s.lights * 2.2
+  s.town.litMat.emissiveIntensity = s.lights * 1.3
   s.town.glowMat.opacity = s.lights * 0.9
 
   // Slide 1: the empty roof pulses.
