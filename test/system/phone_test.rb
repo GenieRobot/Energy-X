@@ -1,19 +1,26 @@
-require "application_system_test_case"
+require "test_helper"
 
-class PhoneTest < ApplicationSystemTestCase
-  include ViewComponent::SystemTestHelpers
+class PhoneTest < ViewComponent::SystemTestCase
+  driven_by :selenium, using: :headless_chrome, screen_size: [1600, 900]
 
   PROBE = <<~HTML.html_safe
     <section data-phone-screen="home"><button type="button" data-action="phone#app" data-phone-app-param="boc">BoC</button></section>
     <section data-phone-screen="boc" hidden>BoC screen</section>
   HTML
 
+  # Capybara 3.40 resets Chrome with a CDP origin of "*", which Chrome 158 rejects.
+  # Each test visits its own page, so the reset is skipped.
+  def after_teardown
+    Capybara.current_session.instance_variable_set(:@touched, false)
+    super
+  end
+
   def open_phone(detail)
     page.execute_script("document.dispatchEvent(new CustomEvent('phone:open', {detail: #{detail.to_json}}))")
   end
 
   test "phone:open opens the phone on the requested app and position" do
-    with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }.to_s) do |path|
+    with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }, layout: "application") do |path|
       visit path
       assert_selector "#phone[data-phone-state=hidden]", visible: :all
       open_phone(app: "boc", left: 70)
@@ -23,7 +30,7 @@ class PhoneTest < ApplicationSystemTestCase
   end
 
   test "Escape closes the phone" do
-    with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }.to_s) do |path|
+    with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }, layout: "application") do |path|
       visit path
       open_phone(app: "home", left: 590)
       assert_selector "#phone[data-phone-state=open]"
@@ -33,7 +40,7 @@ class PhoneTest < ApplicationSystemTestCase
   end
 
   test "Put away closes and Home returns to the home app" do
-    with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }.to_s) do |path|
+    with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }, layout: "application") do |path|
       visit path
       open_phone(app: "boc", left: 70)
       click_button "Home"
@@ -44,7 +51,7 @@ class PhoneTest < ApplicationSystemTestCase
   end
 
   test "PHONE_MOTION carries the contract values" do
-    with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }.to_s) do |path|
+    with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }, layout: "application") do |path|
       visit path
       ms = page.evaluate_async_script(<<~JS)
         const done = arguments[arguments.length - 1]
@@ -55,7 +62,7 @@ class PhoneTest < ApplicationSystemTestCase
   end
 
   test "Tab reaches Home and Put away" do
-    with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }.to_s) do |path|
+    with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }, layout: "application") do |path|
       visit path
       open_phone(app: "home", left: 70)
       assert_selector "#phone[data-phone-state=open]"
