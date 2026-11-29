@@ -1,0 +1,30 @@
+<div id="charts" class="hx gl fd" style="position:absolute;right:16px;top:96px;width:440px;padding:14px 18px;display:flex;flex-direction:column;gap:10px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div style="font-family:Rajdhani;font-weight:700;font-size:17px;letter-spacing:1px">LAST 24 H</div>
+  </div>
+  <% charts.each do |ch| %>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <div style="font-size:12px;font-weight:600"><%= ch[:title] %></div>
+        <div style="font-family:Rajdhani;font-weight:700;font-size:16px"><%= ch[:value] %></div>
+      </div>
+      <svg width="404" height="<%= ch[:height] %>" viewBox="0 0 404 <%= ch[:height] %>" role="img" aria-label="<%= ch[:title] %> over the last 24 hours">
+        <% if ch[:hatch] %>
+        <defs><pattern id="ht1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0 V6" stroke="#F4F8FA" stroke-width="1.5" opacity=".7"></path></pattern></defs>
+        <% end %>
+        <path d="<%= ch[:grid] %>" stroke="#56738A" stroke-width="1"></path>
+        <% ch[:areas].each do |d, fill| %>
+          <path d="<%= d %>" fill="<%= fill %>"></path>
+        <% end %>
+        <path d="<%= ch[:sep] %>" fill="none" stroke="#1F3241" stroke-width="2"></path>
+        <path d="<%= ch[:line] %>" fill="none" stroke="<%= ch[:line_color] %>" stroke-width="2" stroke-linejoin="round"></path>
+        <path d="<%= ch[:limit] %>" fill="none" stroke="#F4F8FA" stroke-width="1.5" stroke-dasharray="5 4"></path>
+      </svg>
+      <div style="display:flex;flex-wrap:wrap;gap:3px 12px;font-size:11px;color:#C6D3DC">
+        <% ch[:legend].each do |label, color| %>
+          <span style="display:flex;align-items:center;gap:5px"><span style="width:10px;height:10px;border-radius:2px;background:<%= color %>"></span><%= label %></span>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
