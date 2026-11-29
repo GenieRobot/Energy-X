@@ -1,32 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Bank-style amount picker: the submit label and the chip highlight follow the checked radio, client side only.
-const OBSERVE = { subtree: true, childList: true, attributes: true, attributeFilter: ["checked", "style"], characterData: true }
-
+// Bank-style amount buttons: while a payment request is in flight all three are disabled,
+// so a double tap cannot send the same event key twice. The response re-renders the form.
 export default class extends Controller {
-  static targets = ["submit"]
+  static targets = ["button"]
 
-  connect() {
-    this.observer = new MutationObserver(() => this.sync())
-    this.sync()
+  lock(event) {
+    this.buttonTargets.forEach((button) => {
+      if (button !== event.detail.formSubmission.submitter) button.disabled = true
+    })
   }
 
-  disconnect() { this.observer.disconnect() }
-
-  sync() {
-    this.observer.disconnect()
-    const radios = [...this.element.querySelectorAll("input[type=radio][name=amount_eur]")]
-    const checked = radios.find((radio) => radio.checked) || radios[0]
-    if (checked) {
-      radios.forEach((radio) => {
-        const chip = radio.closest("label")
-        const on = radio === checked
-        chip.style.background = on ? "#0E6B5A" : "#FFFFFF"
-        chip.style.color = on ? "#FFFFFF" : "#14212B"
-      })
-      const label = `Invest €${Number(checked.value).toLocaleString("en-GB")}`
-      if (this.hasSubmitTarget && !this.submitTarget.disabled && this.submitTarget.textContent.trim() !== label) this.submitTarget.textContent = label
-    }
-    this.observer.observe(this.element, OBSERVE)
+  unlock() {
+    this.buttonTargets.forEach((button) => { button.disabled = false })
   }
 }

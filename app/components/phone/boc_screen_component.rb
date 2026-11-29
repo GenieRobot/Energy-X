@@ -1,7 +1,6 @@
 module Phone
   class BocScreenComponent < ApplicationComponent
     AMOUNTS = [50, 250, 1000].freeze
-    DEFAULT_AMOUNT = 250
 
     attr_reader :event_key
 
@@ -32,9 +31,8 @@ module Phone
       end
     end
 
-    def chip_style(amount)
-      chosen = amount == DEFAULT_AMOUNT
-      "height:46px;border-radius:10px;border:1px solid #0E6B5A;background:#{chosen ? '#0E6B5A' : '#FFFFFF'};color:#{chosen ? '#FFFFFF' : '#14212B'};font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative"
+    def chip_style
+      "height:54px;border-radius:10px;border:1px solid #0E6B5A;background:#FFFFFF;color:#14212B;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center"
     end
 
     def declined?

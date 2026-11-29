@@ -94,7 +94,7 @@ class Phone::PaymentsControllerTest < ActionDispatch::IntegrationTest
       assert_includes response.body, "Not completed · #{status}"
       assert_includes response.body, "HTTP 201"
       assert_includes response.body, "SIMULATED"
-      assert_includes response.body, "Invest €250"
+      assert_includes response.body, %(name="amount_eur" value="250")
     end
   end
 

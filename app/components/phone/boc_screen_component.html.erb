@@ -15,18 +15,14 @@
     <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#56738A">Your tokens</span><span id="phone-boc-tokens" style="font-weight:700"><%= eleni_tokens %> tokens</span></div>
   </div>
 
-  <%= form_with url: "/phone/boc/payments", method: :post, class: "phone-boc-form", data: { controller: "amount", action: "change->amount#sync" }, style: "display:flex;flex-direction:column;gap:10px" do %>
-    <div style="font-size:12px;font-weight:700">Amount</div>
+  <%= form_with url: "/phone/boc/payments", method: :post, class: "phone-boc-form", data: { controller: "amount", action: "turbo:submit-start->amount#lock turbo:submit-end->amount#unlock" }, style: "display:flex;flex-direction:column;gap:10px" do %>
+    <div style="font-size:12px;font-weight:700">Tap an amount to invest</div>
     <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
       <% AMOUNTS.each do |amount| %>
-        <label style="<%= chip_style(amount) %>">
-          <input type="radio" name="amount_eur" value="<%= amount %>" <%= "checked" if amount == DEFAULT_AMOUNT %> style="position:absolute;opacity:0;pointer-events:none">
-          <%= eur(amount * 100) %>
-        </label>
+        <button type="submit" name="amount_eur" value="<%= amount %>" class="ph-key" data-amount-target="button" data-turbo-submits-with="Sending…" style="<%= chip_style %>"><%= eur(amount * 100) %></button>
       <% end %>
     </div>
     <%= hidden_field_tag :event_key, event_key, id: nil %>
-    <button type="submit" class="ph-key" data-amount-target="submit" data-turbo-submits-with="Sending…" style="height:54px;border-radius:12px;border:0;background:#0E6B5A;color:#FFFFFF;font-weight:700;font-size:17px;cursor:pointer">Invest <%= eur(DEFAULT_AMOUNT * 100) %></button>
   <% end %>
 
   <div id="phone-boc-result">

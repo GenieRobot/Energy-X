@@ -42,12 +42,14 @@ module Phone
 
     # BoC
 
-    test "BoC screen renders three amount radios with 250 checked" do
+    test "BoC screen renders only the three amount buttons" do
       rendered = render_inline(BocScreenComponent.new(snapshot: snapshot, event_key: boc_keys[:event_key]))
 
-      radios = rendered.css("input[type=radio][name='amount_eur']")
-      assert_equal %w[50 250 1000], radios.map { |r| r["value"] }
-      assert_equal "250", radios.find { |r| r["checked"] }["value"]
+      buttons = rendered.css("form button[type=submit][name='amount_eur']")
+      assert_equal %w[50 250 1000], buttons.map { |b| b["value"] }
+      assert_equal [ "€50", "€250", "€1,000" ], buttons.map { |b| b.text.strip }
+      assert_equal 3, rendered.css("form button, form input[type=submit]").size
+      assert_empty rendered.css("input[type=radio]")
     end
 
     test "BoC form posts to the payments route with the event key" do
@@ -57,9 +59,10 @@ module Phone
       assert form, "payments form missing"
       hidden = form.at_css("input[type=hidden][name='event_key']")
       assert_equal boc_keys[:event_key], hidden["value"]
-      submit = form.at_css("button[type=submit], input[type=submit]")
-      assert_equal "Invest €250", submit.text.strip
-      assert_equal "Sending…", submit["data-turbo-submits-with"]
+      form.css("button[type=submit]").each do |button|
+        assert_equal "Sending…", button["data-turbo-submits-with"]
+        assert_includes button["class"].split, "ph-key"
+      end
     end
 
     test "BoC screen shows the project progress block" do

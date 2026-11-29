@@ -6,7 +6,7 @@
 
 One phone, a 2.5D object in HTML and CSS, rises over the demo page on two slides and on demand in free play. It shows a home screen with two icons and two mock apps:
 
-- **BoC-style investing** (mock app): the project, three amounts, an **Invest** button.
+- **BoC-style investing** (mock app): the project, three amount buttons (€50, €250, €1,000); tapping one pays at once.
 - **Jinius-style market** (mock app): three EnergyPass packs, a **Reserve** button each.
 
 The buttons are real. Each submits a Turbo form to Energy X; the server calls the Bank of Cyprus or Jinius API and records the result; the response is shown on the phone and on the page behind it. The phone's home screen says so: "Every tap sends a request to the Bank of Cyprus or Jinius API, and the response updates the Energy X app."
@@ -27,7 +27,7 @@ Markup, sizes, colours and copy: the `.ph` block and the three screens in [the p
 ## User stories
 
 - **US-P1 P0 · The phone rises.** Entering slide 3 or 4 opens it with the rise motion; leaving closes it with the drop. Moving from slide 3 to 4 keeps it open, slides it to the centre and switches to the Jinius app.
-- **US-P2 P0 · Invest.** Home → BoC icon → amount (€50, €250 default, €1,000) → **Invest €250**. While the request runs the button reads "Sending…" and is disabled. On success the phone shows `Reserved · €250 · <reference>` and "Held in custody at Bank of Cyprus until the project is funded"; when the project is live it reads `Confirmed` and "250 tokens minted to your wallet". The log strip shows the route and status.
+- **US-P2 P0 · Invest.** Home → BoC icon → amount buttons (€50, €250, €1,000); tapping **€250** submits the payment immediately, with no separate Invest button. While the request runs the three buttons are disabled and the tapped one reads "Sending…"; they are usable again when the response arrives, so every tap is its own payment. On success the phone shows `Reserved · €250 · <reference>` and "Held in custody at Bank of Cyprus until the project is funded"; when the project is live it reads `Confirmed` and "250 tokens minted to your wallet". The log strip shows the route and status.
 - **US-P3 P0 · Reserve a pack.** In the Jinius app, **Reserve** on a pack. On success the pack shows `Reserved · <lot>` and the button reads "Reserve again"; "Your reserved energy" grows.
 - **US-P4 P0 · Failures are visible.** A refusal (goal reached, provider refused), a failure or a timeout shows a red line in the log strip; nothing else changes. A timeout after a payment create shows "pending — check before retrying" and never retries by itself.
 - **US-P5 P1 · Keyboard and reduced motion.** Every control is a real button, reachable by Tab with a visible focus ring. With `prefers-reduced-motion: reduce` there is no rise, tilt or bounce.
