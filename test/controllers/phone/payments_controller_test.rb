@@ -59,7 +59,43 @@ class Phone::PaymentsControllerTest < ActionDispatch::IntegrationTest
     pay
     assert_empty @calls
     assert_equal 0, ProviderOperation.count
-    assert_includes response.body, "Declined · amount would exceed the project target"
+    assert_includes response.body, "Declined · funding goal reached · no payment made"
+    assert_includes response.body, "phone-boc-declined"
+    refute_includes response.body, "Confirmed"
+    assert_equal 0, Contribution.where(kind: "you").count
+  end
+
+  test "several taps are separate payments and add exactly the tapped tokens" do
+    pay(key: "k1", amount: 50)
+    pay(key: "k2", amount: 250)
+    pay(key: "k3", amount: 1000)
+    assert_equal 3, @calls.size
+    assert_equal [5_000, 25_000, 100_000], Contribution.where(kind: "you").order(:id).pluck(:amount_cents)
+    assert_equal 1300, EnergyX::ReadModel.call.dig("eleni", "tokens")
+    assert_equal 130_000, EnergyX::Funding.focus_project.raised_cents
+    assert_includes response.body, "1,300 tokens"
+    assert_includes targets, "pool"
+  end
+
+  test "last payment is capped to the remaining amount" do
+    project = EnergyX::Funding.focus_project
+    project.update!(raised_cents: project.goal_cents - 12_000, seeded: true)
+    pay
+    assert_equal [ 12_000 ], @calls.map { |c| c[:amount_cents] }
+    assert_equal [12_000], Contribution.where(kind: "you").pluck(:amount_cents)
+    assert_equal "live", project.reload.status
+    assert_includes response.body, "€120 of €250 invested · goal reached"
+  end
+
+  test "pending refused and failed results write nothing and keep the form usable" do
+    %w[pending refused failed].each_with_index do |status, i|
+      pay(key: "np#{i}", status: status)
+      assert_equal 0, Contribution.where(kind: "you").count
+      assert_includes response.body, "Not completed · #{status}"
+      assert_includes response.body, "HTTP 201"
+      assert_includes response.body, "SIMULATED"
+      assert_includes response.body, "Invest €250"
+    end
   end
 
   test "unknown status makes no contribution and shows the pending text" do

@@ -14,7 +14,7 @@
 | `projects` | `live`, `funding` | Counts |
 | `project` | `slug`, `code`, `name`, `category`, `site`, `capacity_wh`, `goal_cents`, `raised_cents`, `holders`, `status` (`none`, `funding`, `live`), `seeded`, `pct`, `feed` | The focus project. `feed`: newest 8 of `who`, `kind` (`you`, `citizen`, `company`, `institution`), `amount_cents`, `audit_seq`, `hash8` |
 | `eleni` | `tokens`, `ert_wh`, `ert_issued_wh` | The demo citizen |
-| `packs` | `customers`, `reserved_wh_month` | All reservations |
+| `packs` | `customers`, `reserved_wh_month`, `mine` | All reservations; `mine` lists Ελένη's own pack orders, oldest first, as `offer_id`, `lot_ref`, `wh_month` |
 | `api` | `boc`, `jinius`, `nokia`: each `null` or `mode` (`live`, `simulated`), `route`, `http_status`, `status` (`completed`, `pending`, `refused`, `unknown`, `failed`), `reference`, `amount_cents`, `latency_ms`, `error`, optional `detail` | Last operation per provider |
 | `blackout` | `phase` (`none`, `fault`, `restore`, `done`), `support_wh` | |
 | `income` | `container_days_x10`, `delivered_wh`, `revenue_cents`, `om_cents`, `insurance_cents`, `eol_cents`, `park_cents`, `mgmt_cents`, `share_cents`, `investors_cents`, `eleni_cents` | From `EnergyX::Income`; see [finance](../../../docs/algorithms/finance.md) |
