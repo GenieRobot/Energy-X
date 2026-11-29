@@ -23,6 +23,8 @@ export default class extends Controller {
   next() { if (this.modeValue === "story") this.go(this.slideValue) }
   prev() { this.go(this.modeValue === "free" ? 9 : this.slideValue - 2) }
   goto(event) { this.go(Number(event.currentTarget.dataset.deckIndex)) }
+  // Reset also returns the deck to the first slide; the form still posts the reset.
+  first() { this.go(0) }
 
   go(index) {
     if (index > 9) {
