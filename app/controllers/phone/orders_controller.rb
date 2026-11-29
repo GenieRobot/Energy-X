@@ -25,10 +25,12 @@ module Phone
 
       if operation.status == "completed"
         pack = PackOrder.find_by(provider_operation_id: operation.id) || place(operation, offer)
-        { line1: "POST Jinius API · order → #{operation.http_status || 201}",
+        route = operation.mode == "live" ? "Jinius API · #{operation.route}" : "POST Jinius API · order"
+        { line1: "#{route} → #{operation.http_status || 201}",
           line2: "#{operation.reference} · #{pack.lot_ref} · shown in the Energy X app", ok: true }
       else
-        { line1: "Jinius API · #{operation.status}", line2: "Nothing reserved", ok: false }
+        { line1: "Jinius API · #{operation.status}#{" → #{operation.http_status}" if operation.http_status}",
+          line2: "Nothing reserved", ok: false }
       end
     end
 
