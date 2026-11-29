@@ -6,7 +6,10 @@ class RunsController < ApplicationController
   def advance
     EnergyX::Funding.ensure_demo_project! if params[:slide].to_i >= FUND_SLIDE
     result = EnergyX::Advance.call(steps: params[:steps].to_i.clamp(0, MAX_STEPS), expected_index: params.require(:expected_index).to_i)
-    ActiveSupport::Notifications.instrument("energy_x.beat_committed", step_index: run.step_index) if result == :ok
+    if result == :ok
+      ActiveSupport::Notifications.instrument("energy_x.beat_committed", step_index: run.step_index)
+      EnergyX::Providers::Nokia.latest
+    end
     render_streams(result == :stale ? :conflict : :ok)
   end
 
