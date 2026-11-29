@@ -16,7 +16,7 @@ class RunsController < ApplicationController
   end
 
   def blackout
-    EnergyX::Blackout.trigger!(run:)
+    EnergyX::Blackout.trigger!(run)
     render_streams
   end
 
