@@ -47,7 +47,7 @@
   </div>
   <div class="hx gl" style="padding:12px 18px;display:flex;flex-direction:column;gap:5px">
     <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.8px"><span style="color:#A9C8F5">JINIUS API · LAST RESPONSE</span><% if jinius %><span style="color:#FFD983"><%= mode_badge(jinius["mode"]) %></span><% end %></div>
-    <div style="font-family:'JetBrains Mono';font-size:11px;color:<%= jinius_color %>;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= jinius_line %></div>
+    <div style="font-family:'JetBrains Mono';font-size:11px;color:<%= jinius_color %>;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="<%= jinius_line %>"><%= jinius_line %></div>
     <div style="font-size:13px">EnergyPass reserved · <span style="font-weight:700"><%= pack_customers %></span> customers · <span style="font-weight:700"><%= pack_mwh %></span> MWh a month</div>
   </div>
 </div>
