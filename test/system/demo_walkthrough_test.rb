@@ -8,9 +8,14 @@ class DemoWalkthroughTest < ApplicationSystemTestCase
     @modes.each_key { |key| ENV[key] = "simulated" }
     EnergyX::Seed.call
     EnergyX::Funding.ensure_demo_project!
+    @aria_label = Capybara.enable_aria_label
+    Capybara.enable_aria_label = true
   end
 
-  teardown { @modes.each { |key, value| ENV[key] = value } }
+  teardown do
+    @modes.each { |key, value| ENV[key] = value }
+    Capybara.enable_aria_label = @aria_label
+  end
 
   test "the ten slides of the pitch, with the phone, a fault and free play" do
     visit "/"
@@ -22,10 +27,11 @@ class DemoWalkthroughTest < ApplicationSystemTestCase
     assert_text "Curtailment right now"
 
     next_slide 3
-    assert_selector "#phone[data-phone-state='open']"
+    assert_phone_at_rest
     within("#project-page") { assert_text "Open · waiting for the first investor" }
     within("#phone") do
       click_on "Invest · mock"
+      assert_selector "[data-phone-screen='boc']", visible: true
       click_on "Invest €250"
     end
     within("#project-page") do
@@ -34,7 +40,7 @@ class DemoWalkthroughTest < ApplicationSystemTestCase
     end
 
     next_slide 4
-    assert_selector "#phone[data-phone-state='open'][data-phone-app='jinius']"
+    assert_phone_at_rest app: "jinius"
     within("#phone-jinius-offers") do
       find(:xpath, ".//span[normalize-space()='Home evening']/ancestor::div[.//button][1]").click_on "Reserve"
     end
@@ -67,6 +73,15 @@ class DemoWalkthroughTest < ApplicationSystemTestCase
   def next_slide(number)
     click_on "Next slide"
     assert_slide number
+  end
+
+  # The phone rises with a tilt; a click during the animation lands beside the button.
+  def assert_phone_at_rest(app: nil)
+    assert_selector app ? "#phone[data-phone-state='open'][data-phone-app='#{app}']" : "#phone[data-phone-state='open']"
+    page.document.synchronize do
+      running = evaluate_script("document.getElementById('phone').getAnimations({ subtree: true }).filter((a) => a.playState === 'running').length")
+      raise Capybara::ExpectationNotMet, "phone still animating" unless running.zero?
+    end
   end
 
   def assert_slide(number)
