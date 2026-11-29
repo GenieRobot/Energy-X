@@ -53,6 +53,8 @@ class PhoneTest < ViewComponent::SystemTestCase
     with_rendered_component_path(render_inline(PhoneComponent.new) { PROBE }, layout: "application") do |path|
       visit path
       open_phone(app: "boc", left: 70)
+      assert_selector "#phone[data-phone-state=open]"
+      sleep 1.5 # the phone rises with a tilt; a click during the animation can land beside the key
       click_button "Home"
       assert_selector "#phone[data-phone-app=home]"
       click_button "Put away"
