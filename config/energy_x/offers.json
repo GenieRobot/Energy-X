@@ -1,0 +1,20 @@
+[
+ {
+  "id": "pkg-home-150kwh",
+  "name": "Home evening",
+  "wh_month": 150000,
+  "what": "150 kWh a month · 18:00–23:00"
+ },
+ {
+  "id": "pkg-home-300kwh",
+  "name": "Home plus",
+  "wh_month": 300000,
+  "what": "300 kWh a month · any time after sunset"
+ },
+ {
+  "id": "pkg-biz-1mwh",
+  "name": "Business",
+  "wh_month": 1000000,
+  "what": "1 MWh a month · evening opening hours"
+ }
+]
