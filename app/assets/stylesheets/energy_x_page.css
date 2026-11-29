@@ -21,6 +21,7 @@ main#demo [data-phone-screen][hidden]{display:none}
 /* Free play: the story slide is hidden; the open panel shows its slide. */
 #demo[data-deck-mode-value="free"][data-deck-slide-value] [data-slide]{opacity:0;pointer-events:none}
 #demo[data-deck-mode-value="free"][data-deck-panel-value="fund"] [data-slide="fund"],
+#demo[data-deck-mode-value="free"][data-deck-panel-value="build"] [data-slide="build"],
 #demo[data-deck-mode-value="free"][data-deck-panel-value="ledger"] [data-slide="ledger"],
 #demo[data-deck-mode-value="free"][data-deck-panel-value="biz"] [data-slide="biz"],
 #demo[data-deck-mode-value="free"][data-deck-panel-value="city"] [data-slide="city"],
