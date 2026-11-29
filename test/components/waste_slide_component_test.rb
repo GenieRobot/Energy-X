@@ -55,7 +55,7 @@ class WasteSlideComponentTest < ViewComponent::TestCase
     snap["api"]["open_meteo"] = weather_api
     render_inline(WasteSlideComponent.new(snapshot: snap))
 
-    assert_selector "#waste-live #waste-weather", text: "Nicosia now · 612 W/m² solar irradiance · 24 °C · 10 % cloud · LIVE SANDBOX · Weather data by Open-Meteo.com"
+    assert_selector "#waste-live #waste-weather", text: "Nicosia now · 612 W/m² solar irradiance · 24 °C · 10 % cloud · LIVE · Weather data by Open-Meteo.com"
     assert_text "Real weather, not the model"
   end
 
