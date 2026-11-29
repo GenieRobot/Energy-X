@@ -1,0 +1,50 @@
+{
+ "note": "Central plan per container per year. Illustrative figures for the pitch, not computed by the app.",
+ "rows": [
+  [
+   "Energy sold (MWh)",
+   "1,094"
+  ],
+  [
+   "Average market price",
+   "€183/MWh"
+  ],
+  [
+   "Revenue",
+   "€200k"
+  ],
+  [
+   "Midday solar bought for extra cycles",
+   "−€20k"
+  ],
+  [
+   "O&M, insurance, end-of-life reserve",
+   "−€41k"
+  ],
+  [
+   "PV park owner (10%)",
+   "−€20k"
+  ],
+  [
+   "Energy X fees (0.4% + 8% share)",
+   "−€20k"
+  ],
+  [
+   "To investors",
+   "€98k"
+  ],
+  [
+   "Investor IRR",
+   "7.6%"
+  ]
+ ],
+ "live_costs_cents_per_container_year": {
+  "om": 2400000,
+  "insurance": 400000,
+  "eol": 1317000,
+  "mgmt": 400000,
+  "hurdle": 8024300
+ },
+ "park_share_pct": 10,
+ "energy_x_share_pct": 8
+}
