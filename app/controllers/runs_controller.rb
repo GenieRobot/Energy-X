@@ -21,7 +21,6 @@ class RunsController < ApplicationController
   end
 
   def finish_funding
-    EnergyX::Funding.ensure_demo_project!
     EnergyX::Funding.finish!(run:)
     render_streams
   end
