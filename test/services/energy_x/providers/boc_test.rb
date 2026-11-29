@@ -78,11 +78,16 @@ class EnergyX::Providers::BocTest < ActiveSupport::TestCase
     saved.each { |key, value| value.nil? ? ENV.delete(key) : ENV[key] = value }
   end
 
-  def prepare_file(amount_cents: 25_000, expires_at: 1.hour.from_now)
-    File.write(BocConsent.path, JSON.generate("payment_id" => "DEMO-PAY-000001", "amount_cents" => amount_cents,
-                                              "prepared_at" => Time.current.iso8601, "user_token" => "DEMO-USER-TOKEN",
-                                              "expires_at" => expires_at.iso8601))
+  def entry(id: "DEMO-PAY-000001", amount_cents: 25_000, expires_at: 1.hour.from_now)
+    { "payment_id" => id, "amount_cents" => amount_cents, "created_at" => Time.current.iso8601, "state" => "approved",
+      "user_token" => "DEMO-USER-TOKEN-#{id}", "expires_at" => expires_at.iso8601 }
   end
+
+  def prepare_file(*entries, **options)
+    File.write(BocConsent.path, JSON.generate(entries.presence || [ entry(**options) ]))
+  end
+
+  def stored_ids = JSON.parse(File.read(BocConsent.path)).map { |item| item["payment_id"] }
 
   def pay_live(script, amount_cents: 25_000)
     with_env do
@@ -109,13 +114,13 @@ class EnergyX::Providers::BocTest < ActiveSupport::TestCase
     end
   end
 
-  test "an approved prepared payment is executed with the user token and the file is removed" do
+  test "an approved prepared payment is executed with the user token and removed from the store" do
     prepare_file
     script = Script.new([ [ 200, fixture("execute") ] ])
     result = pay_live(script)
 
     assert_equal [ "POST /df-boc-org-sb/sb/psd2/v1/payments/DEMO-PAY-000001/execute" ], script.paths
-    assert_equal "Bearer DEMO-USER-TOKEN", script.sent.first["authorization"]
+    assert_equal "Bearer DEMO-USER-TOKEN-DEMO-PAY-000001", script.sent.first["authorization"]
     assert_equal "live", result.mode
     assert_equal "completed", result.status
     assert_equal "POST /v1/payments/{id}/execute", result.route
@@ -123,7 +128,7 @@ class EnergyX::Providers::BocTest < ActiveSupport::TestCase
     assert_equal "DEMO-REF-000001", result.reference
     assert_equal 25_000, result.amount_cents
     assert_equal({ "status_code" => "CPLT", "payment_id" => "DEMO-PAY-000001", "ref_number" => "DEMO-REF-000001" }, result.response)
-    assert_not File.exist?(BocConsent.path)
+    assert_empty stored_ids
   end
 
   test "execute timeout is unknown with the payment id, not retried, and the payment is not executed again" do
@@ -133,7 +138,7 @@ class EnergyX::Providers::BocTest < ActiveSupport::TestCase
     assert_equal "unknown", result.status
     assert_equal "DEMO-PAY-000001", result.reference
     assert_equal 1, script.sent.size
-    assert_not File.exist?(BocConsent.path)
+    assert_empty stored_ids
 
     again = Script.new(initiate_steps)
     assert_equal "pending", pay_live(again).status
@@ -179,7 +184,49 @@ class EnergyX::Providers::BocTest < ActiveSupport::TestCase
     script = Script.new(initiate_steps)
     assert_equal "pending", pay_live(script).status
     assert_not_includes script.paths.join, "execute"
-    assert File.exist?(BocConsent.path)
+    assert_equal [ "DEMO-PAY-000001" ], stored_ids
+  end
+
+  test "two prepared payments of the same amount are executed once each by two consecutive pays" do
+    prepare_file(entry(id: "PAY-A"), entry(id: "PAY-B"))
+    first = Script.new([ [ 200, fixture("execute") ] ])
+    second = Script.new([ [ 200, fixture("execute") ] ])
+    assert_equal "completed", pay_live(first).status
+    assert_equal [ "POST /df-boc-org-sb/sb/psd2/v1/payments/PAY-A/execute" ], first.paths
+    assert_equal [ "PAY-B" ], stored_ids
+    assert_equal "completed", pay_live(second).status
+    assert_equal [ "POST /df-boc-org-sb/sb/psd2/v1/payments/PAY-B/execute" ], second.paths
+
+    third = Script.new(initiate_steps)
+    assert_equal "pending", pay_live(third).status
+    assert_not_includes third.paths.join, "execute"
+    assert_empty stored_ids
+  end
+
+  test "the entry with the requested amount is picked and the others stay" do
+    prepare_file(entry(id: "PAY-50", amount_cents: 5_000), entry(id: "PAY-250"), entry(id: "PAY-1000", amount_cents: 100_000))
+    script = Script.new([ [ 200, fixture("execute") ] ])
+    assert_equal "completed", pay_live(script, amount_cents: 25_000).status
+    assert_equal [ "POST /df-boc-org-sb/sb/psd2/v1/payments/PAY-250/execute" ], script.paths
+    assert_equal %w[PAY-50 PAY-1000], stored_ids
+  end
+
+  test "expired and not yet approved entries are skipped" do
+    prepare_file(entry(id: "OLD", expires_at: 1.minute.ago),
+                 { "payment_id" => "OPEN", "amount_cents" => 25_000, "state" => "initiated" }, entry(id: "GOOD"))
+    script = Script.new([ [ 200, fixture("execute") ] ])
+    assert_equal "completed", pay_live(script).status
+    assert_equal [ "POST /df-boc-org-sb/sb/psd2/v1/payments/GOOD/execute" ], script.paths
+    assert_equal %w[OLD OPEN], stored_ids
+  end
+
+  test "the old single-object file is read as one entry" do
+    File.write(BocConsent.path, JSON.generate("payment_id" => "OLD-PAY", "amount_cents" => 25_000,
+                                              "prepared_at" => Time.current.iso8601, "user_token" => "OLD-TOKEN",
+                                              "expires_at" => 1.hour.from_now.iso8601))
+    script = Script.new([ [ 200, fixture("execute") ] ])
+    assert_equal "completed", pay_live(script).status
+    assert_equal "Bearer OLD-TOKEN", script.sent.first["authorization"]
   end
 
   test "an expired user token is not used" do
