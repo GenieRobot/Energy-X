@@ -1,0 +1,2 @@
+class RoadmapSlideComponent < ApplicationComponent
+end
