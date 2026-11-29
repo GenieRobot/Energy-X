@@ -4,7 +4,7 @@
 
 | Form | Fields | Route |
 |---|---|---|
-| Invest (BoC-style app) | `amount_eur` ∈ {50, 250, 1000} (radio, default 250), `event_key` | POST `/phone/boc/payments` |
+| Amount buttons (BoC-style app) | `amount_eur` ∈ {50, 250, 1000} (the tapped submit button's value; tapping submits at once), `event_key` | POST `/phone/boc/payments` |
 | Reserve (Jinius-style app), one per offer | `offer_id` ∈ `pkg-home-150kwh`, `pkg-home-300kwh`, `pkg-biz-1mwh`, `event_key` | POST `/phone/jinius/orders` |
 
 `event_key`: `SecureRandom.hex(8)`, 16 characters, rendered into the form and renewed in every response. The demo citizen is fixed: `Ελένη Γεωργίου`, shown as `Ελένη (you)` in feeds.

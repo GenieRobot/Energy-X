@@ -32,7 +32,7 @@ class DemoWalkthroughTest < ApplicationSystemTestCase
     within("#phone") do
       click_on "Invest · mock"
       assert_selector "[data-phone-screen='boc']", visible: true
-      click_on "Invest €250"
+      click_on "€250"
     end
     within("#project-page") do
       assert_text "Created · payment"
