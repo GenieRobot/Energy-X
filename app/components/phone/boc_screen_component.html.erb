@@ -1,0 +1,39 @@
+<div style="flex:1;min-height:0;display:flex;flex-direction:column;gap:10px;padding:22px 16px 10px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div style="font-size:19px;font-weight:700;color:#0E6B5A">BoC-style investing</div>
+    <% if boc.present? %>
+      <span style="<%= badge_style %>"><%= mode_badge(boc["mode"]) %></span>
+    <% end %>
+  </div>
+  <div style="font-size:11px;color:#56738A">Mock app · requests go to the Bank of Cyprus API · Ελένη (demo)</div>
+
+  <div id="phone-boc-progress" style="padding:12px 14px;border-radius:12px;background:#FFFFFF;box-shadow:0 0 0 1px #D5DEE4;display:flex;flex-direction:column;gap:8px">
+    <div style="font-size:15px;font-weight:700;line-height:1.25"><%= project["name"] %></div>
+    <div style="font-size:12px;color:#56738A">Energy X project token · €1 each · <%= project["code"] %></div>
+    <div style="height:10px;border-radius:5px;background:#E3ECF2;overflow:hidden"><div style="height:100%;width:<%= project["pct"] %>%;background:#0E6B5A;transition:width .4s"></div></div>
+    <div style="display:flex;justify-content:space-between;font-size:12px"><span style="font-weight:700"><%= project["pct"] %>% funded</span><span style="color:#56738A"><%= eur(project["raised_cents"]) %> of <%= eur(project["goal_cents"]) %></span></div>
+  </div>
+
+  <%= form_with url: "/phone/boc/payments", method: :post, class: "phone-boc-form", style: "display:flex;flex-direction:column;gap:10px" do %>
+    <div style="font-size:12px;font-weight:700">Amount</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+      <% AMOUNTS.each do |amount| %>
+        <label style="<%= chip_style(amount) %>">
+          <input type="radio" name="amount_eur" value="<%= amount %>" <%= "checked" if amount == DEFAULT_AMOUNT %> style="position:absolute;opacity:0;pointer-events:none">
+          <%= eur(amount * 100) %>
+        </label>
+      <% end %>
+    </div>
+    <%= hidden_field_tag :event_key, event_key, id: nil %>
+    <button type="submit" class="ph-key" data-turbo-submits-with="Sending…" style="height:54px;border-radius:12px;border:0;background:#0E6B5A;color:#FFFFFF;font-weight:700;font-size:17px;cursor:pointer">Invest <%= eur(DEFAULT_AMOUNT * 100) %></button>
+  <% end %>
+
+  <div id="phone-boc-result">
+    <% if show_result? %>
+      <div style="padding:10px 12px;border-radius:10px;background:#E5F4EE;display:flex;flex-direction:column;gap:2px">
+        <div style="font-size:14px;font-weight:700;color:#0E6B5A"><%= result_head %></div>
+        <div style="font-size:12px;color:#2E4A5E"><%= result_note %></div>
+      </div>
+    <% end %>
+  </div>
+</div>
