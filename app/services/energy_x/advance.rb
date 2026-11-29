@@ -23,8 +23,9 @@ module EnergyX
     # Returns :ok, or :stale when expected_index is not the run's step_index.
     def call(steps:, expected_index:)
       ActiveRecord::Base.transaction do
-        run = Run.lock.find_by!(slug: "demo")
-        next :stale unless run.step_index == expected_index
+        # A reset running at the same time replaces the run row: that beat is stale.
+        run = Run.lock.find_by(slug: "demo")
+        next :stale unless run && run.step_index == expected_index
 
         flags = Blackout.step!(run)
         count = flags[:forced_steps] || steps.to_i.clamp(0, MAX_STEPS)

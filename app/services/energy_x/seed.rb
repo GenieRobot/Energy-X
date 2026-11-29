@@ -10,6 +10,8 @@ module EnergyX
 
     def call
       ActiveRecord::Base.transaction do
+        # Take the same lock as an advance, so no beat writes ticks while the tables are cleared.
+        Run.lock.find_by(slug: "demo")
         TABLES.each(&:delete_all)
         state = Tick.new_state.merge(
           "prng" => PRNG_SEED, "blackout" => { "phase" => "none", "n" => 0 }, "pack_customers" => 0,
