@@ -34,11 +34,11 @@
         <% end %>
       </select>
     </div>
-    <% sites.each do |category, names| %>
+    <% sites.each_with_index do |(category, names), c| %>
       <fieldset data-sites="<%= category %>" style="border:0;margin:0;padding:0;gap:8px;flex-wrap:wrap;align-items:center">
         <legend style="position:absolute;opacity:0">Site</legend>
         <% names.each_with_index do |name, i| %>
-          <label class="site"><input type="radio" name="site" value="<%= name %>"<%= " checked" if i.zero? %> aria-label="<%= name %>"><%= name %></label>
+          <label class="site"><input type="radio" name="site" value="<%= name %>"<%= " checked" if c.zero? && i.zero? %> aria-label="<%= name %>"><%= name %></label>
         <% end %>
       </fieldset>
     <% end %>

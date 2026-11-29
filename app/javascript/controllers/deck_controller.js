@@ -9,8 +9,8 @@ export default class extends Controller {
   static targets = ["bar", "label", "dot", "switcher", "free"]
 
   connect() {
-    this.observer = new MutationObserver(() => this.paintImage())
-    this.observer.observe(this.element, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-minute"] })
+    this.observer = new MutationObserver(() => { this.paintImage(); this.paintSwitcher() })
+    this.observer.observe(this.element, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-minute", "data-phone-state"] })
     this.render()
     this.enter(false)
   }
@@ -88,6 +88,12 @@ export default class extends Controller {
       mark.style.width = on ? "20px" : "8px"
       mark.style.background = on ? "#3FD0C9" : "#8FA9BB"
     })
+    this.paintSwitcher()
+    this.paintImage()
+  }
+
+  // The Phone key follows the phone itself, which Put away and Escape also close.
+  paintSwitcher() {
     this.freeTargets.forEach((button) => {
       const id = button.dataset.deckId
       const on = id === "phone" ? this.phoneOpen : this.panelValue === id
@@ -95,7 +101,6 @@ export default class extends Controller {
       button.style.background = on ? "#3FD0C9" : "transparent"
       button.style.color = on ? "#0B151D" : "#F4F8FA"
     })
-    this.paintImage()
   }
 
   paintImage() {
