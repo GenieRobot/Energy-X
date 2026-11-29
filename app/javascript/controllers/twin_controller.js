@@ -29,7 +29,7 @@ export default class extends Controller {
       this.scene = scene
       this.element.dataset.twinLive = "on"
       this.observer = new MutationObserver(() => this.sync())
-      this.observer.observe(this.stage, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-minute", "data-units", "data-blackout-phase"] })
+      this.observer.observe(this.stage, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-minute", "data-units", "data-soc", "data-battery-flow", "data-blackout-phase"] })
       this.sync()
       const cue = this.lastCue ?? this.currentCue()
       if (cue) this.call("cue", cue)
@@ -56,6 +56,8 @@ export default class extends Controller {
     const phase = document.getElementById("grid")?.dataset.blackoutPhase ?? this.stage.dataset.blackoutPhase ?? "none"
     if (hud?.dataset.minute && Number.isFinite(minute)) this.call("setMinute", minute)
     if (hud?.dataset.units && Number.isFinite(units)) this.call("setUnits", units)
+    const soc = Number(hud?.dataset.soc)
+    if (hud?.dataset.batteryFlow) this.call("setBattery", { soc: Number.isFinite(soc) ? soc : 0, flow: hud.dataset.batteryFlow })
     this.call("setBlackout", phase)
   }
 

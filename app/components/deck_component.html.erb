@@ -19,5 +19,5 @@
     </div>
   </div>
   <button type="button" data-action="deck#next" aria-label="Next slide" style="width:44px;height:44px;border-radius:6px;border:0;background:#3FD0C9;color:#0B151D;font-size:18px;font-weight:700;cursor:pointer">›</button>
-  <%= button_to "Reset", "/run/reset", form: { style: "display:contents" }, style: "height:44px;padding:0 12px;border-radius:6px;border:1px solid #6A889E;background:transparent;color:#C6D3DC;cursor:pointer" %>
+  <%= button_to "Reset", "/run/reset", form: { style: "display:contents" }, data: { action: "click->deck#first" }, style: "height:44px;padding:0 12px;border-radius:6px;border:1px solid #6A889E;background:transparent;color:#C6D3DC;cursor:pointer" %>
 </div>

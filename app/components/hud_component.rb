@@ -23,6 +23,18 @@ class HudComponent < ApplicationComponent
     snapshot.dig("pool", "units")
   end
 
+  # Battery state for the 3D island: state of charge in percent, and which way energy moves this step.
+  def soc
+    snapshot.dig("pool", "soc_pct").to_f.round(1)
+  end
+
+  def battery_flow
+    return "charge" if snapshot.dig("now", "charge_in_wh").to_f.positive?
+    return "discharge" if DEMAND_KEYS.sum { |key| snapshot.dig("now", key).to_f }.positive?
+
+    "idle"
+  end
+
   def live
     snapshot.dig("projects", "live")
   end
