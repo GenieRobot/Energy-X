@@ -1,5 +1,7 @@
 /* Page-level rules of the demo page (T127): stage, twin background, overlays, blackout, free-play panels. */
 body:has(> main#demo){overflow:hidden}
+/* The 1600 x 900 stage; the clock scales it to the window with one transform. */
+main#demo{position:relative;width:1600px;height:900px;overflow:hidden;transform-origin:0 0;background:#4E6B7E}
 
 /* Twin: three images cross-faded by the deck; solid background when an image is missing. */
 main#demo > #twin{pointer-events:none;position:absolute;inset:0;background:#4E6B7E}
