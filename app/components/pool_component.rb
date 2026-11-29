@@ -51,6 +51,8 @@ class PoolComponent < ApplicationComponent
 
   def power_pct
     pool_step_wh = snapshot.dig("pool", "power_w") / 4.0
+    return 0.0 unless pool_step_wh.positive?
+
     [50.0, power_wh.abs / pool_step_wh * 50].min
   end
 

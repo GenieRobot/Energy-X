@@ -59,7 +59,7 @@ module EnergyX
 
     def run_section(run, state, last)
       {
-        "step_index" => run.step_index, "day" => state["day"].to_i + 1,
+        "step_index" => run.step_index, "day" => state["day"].to_i,
         "clock" => Audit.clock(run.step_index), "phase" => phase(state, last)
       }
     end
