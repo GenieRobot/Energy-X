@@ -1,0 +1,53 @@
+<div id="pool" class="fd" style="position:absolute;left:16px;top:96px;width:340px;display:flex;flex-direction:column;gap:12px">
+  <div class="hx gl" style="padding:16px 18px;display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-family:Rajdhani;font-weight:700;font-size:17px;letter-spacing:1px">BATTERY POOL</div>
+      <div style="font-size:11px;color:#C6D3DC"><%= pool_spec %></div>
+    </div>
+    <div style="display:flex;align-items:center;gap:16px">
+      <svg width="124" height="124" viewBox="0 0 132 132" role="img" aria-label="State of charge <%= soc_pct %> percent">
+        <circle cx="66" cy="66" r="54" fill="none" stroke="#16252F" stroke-width="12"></circle>
+        <circle cx="66" cy="66" r="54" fill="none" stroke="#6A889E" stroke-width="12" stroke-dasharray="33.9 339.3" transform="rotate(-90 66 66)"></circle>
+        <circle cx="66" cy="66" r="54" fill="none" stroke="#3FD0C9" stroke-width="12" stroke-linecap="round" stroke-dasharray="<%= ring_dash %>" stroke-dashoffset="-33.9" transform="rotate(-90 66 66)"></circle>
+        <text x="66" y="70" text-anchor="middle" fill="#F4F8FA" font-family="Rajdhani" font-weight="700" font-size="34"><%= soc_pct %>%</text>
+        <text x="66" y="90" text-anchor="middle" fill="#C6D3DC" font-family="Inter" font-size="11">SOC</text>
+      </svg>
+      <div style="flex:1;display:flex;flex-direction:column;gap:8px;font-size:13px">
+        <div style="display:flex;justify-content:space-between"><span style="color:#C6D3DC">Indicated</span><span style="font-weight:600"><%= indicated_kwh %> kWh</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:#C6D3DC">EAT supply</span><span style="font-weight:600"><%= eat_kwh %> kWh</span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:#C6D3DC">PV linked</span><span style="font-weight:600"><%= snapshot.dig("pool", "pv_label") %></span></div>
+        <div style="display:flex;justify-content:space-between"><span style="color:#C6D3DC">Mode</span><span style="font-weight:600;color:<%= mode_color %>"><%= pool_mode %></span></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:#C6D3DC"><span>◀ discharge</span><span><%= power_text %></span><span>charge ▶</span></div>
+      <div style="height:12px;border-radius:3px;background:#16252F;position:relative">
+        <div style="position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;background:#C6D3DC"></div>
+        <div style="position:absolute;top:2px;bottom:2px;left:<%= power_bar_left %>;width:<%= format('%.1f', power_pct) %>%;background:<%= power_bar_color %>;border-radius:2px"></div>
+      </div>
+    </div>
+  </div>
+  <div class="hx gl" style="padding:14px 18px;display:flex;flex-direction:column;gap:8px">
+    <div style="font-size:11px;color:#C6D3DC;letter-spacing:.8px">TODAY · MWh</div>
+    <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+      <% today_tiles.each do |label, wh, color| %>
+        <div style="padding:8px;border-radius:6px;background:#16252F99;display:flex;flex-direction:column;gap:2px">
+          <div style="display:flex;align-items:center;gap:5px;font-size:11px;color:#C6D3DC"><span style="width:8px;height:8px;border-radius:2px;background:<%= color %>"></span><%= label %></div>
+          <div style="font-family:Rajdhani;font-weight:700;font-size:22px;line-height:1.1"><%= mwh(wh) %></div>
+        </div>
+      <% end %>
+    </div>
+  </div>
+  <div class="hx gl" style="padding:12px 18px;display:flex;align-items:center;gap:14px">
+    <div style="width:42px;height:42px;border-radius:50%;background:#2E4A5E;display:flex;align-items:center;justify-content:center;font-family:Rajdhani;font-weight:700;font-size:18px">Ε</div>
+    <div style="flex:1;display:flex;flex-direction:column;gap:2px">
+      <div style="font-size:12px;color:#C6D3DC">Ελένη · renter, apt 4B · reserved energy left</div>
+      <div style="font-family:Rajdhani;font-weight:700;font-size:24px;line-height:1"><%= eleni_ert %> <span style="font-size:13px;color:#C6D3DC">of <%= eleni_ert_issued %> kWh · <%= eleni_tokens %> tokens</span></div>
+    </div>
+  </div>
+  <div class="hx gl" style="padding:12px 18px;display:flex;flex-direction:column;gap:5px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.8px"><span style="color:#A9C8F5">JINIUS API · LAST RESPONSE</span><% if jinius %><span style="color:#FFD983"><%= mode_badge(jinius["mode"]) %></span><% end %></div>
+    <div style="font-family:'JetBrains Mono';font-size:11px;color:<%= jinius_color %>;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= jinius_line %></div>
+    <div style="font-size:13px">EnergyPass reserved · <span style="font-weight:700"><%= pack_customers %></span> customers · <span style="font-weight:700"><%= pack_mwh %></span> MWh a month</div>
+  </div>
+</div>

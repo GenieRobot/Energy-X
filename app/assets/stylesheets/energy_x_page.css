@@ -1,0 +1,28 @@
+/* Page-level rules of the demo page (T127): stage, twin background, overlays, blackout, free-play panels. */
+body:has(> main#demo){overflow:hidden;background:#4E6B7E}
+/* The 1600 x 900 stage; the clock scales it to the window with one transform. */
+main#demo{position:relative;width:1600px;height:900px;overflow:hidden;transform-origin:0 0;background:#4E6B7E}
+
+/* Twin: three images cross-faded by the deck; solid background when an image is missing. */
+main#demo > #twin{pointer-events:none;position:absolute;inset:0;background:#4E6B7E}
+main#demo > #twin img{position:absolute;inset:0;width:1600px;height:900px;object-fit:cover;opacity:0;transition:opacity .6s}
+
+/* Prototype lines 51-56: night tint (opacity set by the clock), fault darkening and spark. */
+main#demo > #night-overlay{position:absolute;inset:0;background:#0A1630;opacity:0;transition:opacity .6s;pointer-events:none}
+main#demo > #fault-overlay{position:absolute;inset:0;background:#02040A;opacity:0;transition:opacity .3s;pointer-events:none}
+main#demo > #fault-spark{position:absolute;left:700px;top:250px;width:60px;height:60px;opacity:0;pointer-events:none}
+main#demo[data-blackout-phase="fault"] > #fault-overlay{opacity:.75}
+main#demo[data-blackout-phase="fault"] > #fault-spark{opacity:1}
+
+/* Phone screens: one visible at a time (phone controller sets hidden). */
+main#demo [data-phone-screen]{flex:1;min-height:0;display:flex;flex-direction:column}
+main#demo [data-phone-screen][hidden]{display:none}
+
+/* Free play: the story slide is hidden; the open panel shows its slide. */
+#demo[data-deck-mode-value="free"][data-deck-slide-value] [data-slide]{opacity:0;pointer-events:none}
+#demo[data-deck-mode-value="free"][data-deck-panel-value="fund"] [data-slide="fund"],
+#demo[data-deck-mode-value="free"][data-deck-panel-value="build"] [data-slide="build"],
+#demo[data-deck-mode-value="free"][data-deck-panel-value="ledger"] [data-slide="ledger"],
+#demo[data-deck-mode-value="free"][data-deck-panel-value="biz"] [data-slide="biz"],
+#demo[data-deck-mode-value="free"][data-deck-panel-value="city"] [data-slide="city"],
+#demo[data-deck-mode-value="free"][data-deck-panel-value="grid"] [data-slide="grid"]{opacity:1;pointer-events:auto}

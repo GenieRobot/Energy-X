@@ -1,0 +1,20 @@
+<div id="city" class="hx gl fd" style="position:absolute;left:380px;right:470px;bottom:90px;padding:22px 28px;display:flex;flex-direction:column;gap:12px">
+  <div style="font-family:Rajdhani;font-weight:700;font-size:34px;line-height:1.1"><span style="font-size:18px;color:#FFD983;letter-spacing:1px">BONUS · </span>Smart City Nicosia: streetlights on <span style="color:#FFD27A">only where needed</span>.</div>
+  <div style="font-size:16px;color:#E3ECF2">Energy X supplies the streetlights from storage and switches them dynamically — saving power and CO₂.</div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+    <div style="padding:10px 12px;border-radius:6px;background:#16252F99"><div style="font-size:11px;color:#C6D3DC">Lights on now</div><div style="font-family:Rajdhani;font-weight:700;font-size:26px"><%= lights_on_pct %>%</div></div>
+    <div style="padding:10px 12px;border-radius:6px;background:#16252F99"><div style="font-size:11px;color:#C6D3DC">Streetlight load now</div><div style="font-family:Rajdhani;font-weight:700;font-size:26px"><%= load_kw %> <span style="font-size:13px;color:#C6D3DC">kW</span></div></div>
+    <div style="padding:10px 12px;border-radius:6px;background:#16252F99"><div style="font-size:11px;color:#C6D3DC">Saved today vs always-on</div><div style="font-family:Rajdhani;font-weight:700;font-size:26px"><%= saved_today_kwh %> <span style="font-size:13px;color:#C6D3DC">kWh</span></div></div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
+    <div style="padding:10px 12px;border-radius:6px;background:#2E4A5E"><div style="font-size:11px;color:#C6D3DC">City saves per year · this district</div><div style="font-family:Rajdhani;font-weight:700;font-size:26px;color:#FFD27A"><%= year_mwh %> <span style="font-size:13px;color:#C6D3DC">MWh</span></div></div>
+    <div style="padding:10px 12px;border-radius:6px;background:#2E4A5E"><div style="font-size:11px;color:#C6D3DC">Cost saved per year · at €<%= YEAR_EUR_PER_MWH %>/MWh</div><div style="font-family:Rajdhani;font-weight:700;font-size:26px;color:#FFD27A"><%= year_eur %></div></div>
+    <div style="padding:10px 12px;border-radius:6px;background:#2E4A5E"><div style="font-size:11px;color:#C6D3DC">CO₂ avoided per year · 0.65 t/MWh</div><div style="font-family:Rajdhani;font-weight:700;font-size:26px;color:#FFD27A"><%= year_co2_t %> <span style="font-size:13px;color:#C6D3DC">t</span></div></div>
+  </div>
+  <% if nokia.nil? %>
+    <div style="font-size:12px;color:#E3ECF2">Presence profile is modelled</div>
+  <% else %>
+    <div style="font-size:12px;color:#E3ECF2">Nicosia sensor · <%= nokia["detail"] %> <span style="font-size:11px;color:#C6D3DC"><%= mode_badge(nokia["mode"]) %></span><% if nokia_stale? %> <span style="font-size:11px;color:#FFB59E">stale</span><% end %></div>
+  <% end %>
+  <div style="font-size:11px;color:#C6D3DC">Modelled district of 120 kW streetlights · presence profile modelled · real data via Nicosia IOC once access is confirmed · yearly figure = today × 365</div>
+</div>

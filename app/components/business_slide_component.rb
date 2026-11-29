@@ -1,0 +1,2 @@
+class BusinessSlideComponent < ApplicationComponent
+end

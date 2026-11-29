@@ -1,0 +1,53 @@
+<main id="demo" data-controller="deck clock" data-deck-slide-value="1" data-deck-mode-value="story"
+      data-action="clock:window->clock#window"
+      data-clock-url-value="<%= run_advance_path %>" data-clock-index-value="<%= @snapshot.dig("run", "step_index") %>"
+      data-clock-speed="4" data-clock-playing="true"
+      data-has-battery="<%= @snapshot.dig("pool", "units").to_i.positive? %>"
+      data-blackout-phase="<%= @snapshot.dig("blackout", "phase") || "none" %>">
+  <div id="twin" data-deck-target="twin" aria-hidden="true">
+    <% twin_images.each do |name, path| %>
+      <%= image_tag path, alt: "", width: 1600, height: 900, data: { twin: name } %>
+    <% end %>
+  </div>
+  <div id="night-overlay" data-clock-target="night" aria-hidden="true"></div>
+  <div id="fault-overlay" aria-hidden="true"></div>
+  <div id="fault-spark" aria-hidden="true">
+    <svg width="60" height="60" viewBox="0 0 60 60" class="spark"><path d="M30 2 L36 22 L58 18 L40 32 L52 54 L30 40 L10 56 L18 34 L2 24 L24 22 Z" fill="#FFE27A"></path></svg>
+  </div>
+
+  <header class="topbar hx gl" style="position:absolute;left:16px;right:16px;top:14px;height:66px;display:flex;align-items:center;gap:12px;padding:0 18px">
+    <%= render HudComponent.new(snapshot: @snapshot) %>
+    <button type="button" data-action="clock#toggle" data-clock-target="toggle" aria-label="Pause" style="width:44px;height:44px;border-radius:6px;border:0;background:#3FD0C9;color:#0B151D;font-weight:700;cursor:pointer">❚❚</button>
+    <% [ 1, 4, 16 ].each do |speed| %>
+      <button type="button" data-action="clock#speed" data-clock-speed-param="<%= speed %>" data-clock-target="speed" aria-pressed="<%= speed == 4 %>" style="width:46px;height:44px;border-radius:6px;border:1px solid #6A889E;background:<%= speed == 4 ? "#3FD0C9" : "transparent" %>;color:<%= speed == 4 ? "#0B151D" : "#C6D3DC" %>;font-family:Rajdhani;font-weight:700;font-size:16px;cursor:pointer"><%= speed %>×</button>
+    <% end %>
+  </header>
+
+  <section data-slide="key"><%= render KeySlideComponent.new %></section>
+  <section data-slide="waste">
+    <%= render WasteBarsComponent.new %>
+    <%= render WasteSlideComponent.new(snapshot: @snapshot) %>
+  </section>
+  <section data-slide="fund"><%= render ProjectPageComponent.new(snapshot: @snapshot) %></section>
+  <div data-slide="build"><%= render Admin::NewProjectComponent.new %></div>
+  <%= render PoolComponent.new(snapshot: @snapshot) %>
+  <%= render ChartsComponent.new(snapshot: @snapshot) %>
+  <%= render NightCaptionComponent.new %>
+  <section data-slide="ledger"><%= render LedgerSlideComponent.new(snapshot: @snapshot) %></section>
+  <section data-slide="city"><%= render CitySlideComponent.new(snapshot: @snapshot) %></section>
+  <section data-slide="grid"><%= render GridSlideComponent.new(snapshot: @snapshot) %></section>
+  <section data-slide="biz"><%= render BusinessSlideComponent.new %></section>
+  <section data-slide="road"><%= render RoadmapSlideComponent.new %></section>
+  <section data-slide="close"><%= render CloseSlideComponent.new %></section>
+
+  <%= render PhoneComponent.new do %>
+    <div data-phone-screen="home"><%= render Phone::HomeScreenComponent.new %></div>
+    <div data-phone-screen="boc" hidden><%= render Phone::BocScreenComponent.new(snapshot: @snapshot, event_key: SecureRandom.hex(8)) %></div>
+    <div data-phone-screen="jinius" hidden><%= render Phone::JiniusScreenComponent.new(snapshot: @snapshot, event_keys: jinius_event_keys) %></div>
+  <% end %>
+
+  <footer class="bottombar hx gl" style="position:absolute;left:16px;right:16px;bottom:14px;height:56px;display:flex;align-items:center;gap:12px;padding:0 18px">
+    <%= render StatusLineComponent.new(snapshot: @snapshot) %>
+    <%= render DeckComponent.new %>
+  </footer>
+</main>

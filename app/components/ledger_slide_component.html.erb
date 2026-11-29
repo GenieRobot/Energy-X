@@ -1,0 +1,43 @@
+<div id="ledger" class="hx fd" style="position:absolute;left:16px;right:16px;top:96px;bottom:84px;background:#1F3241;box-shadow:inset 0 0 0 1px #56738A;padding:22px 26px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr) minmax(0,0.9fr);gap:20px">
+  <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+    <div style="font-family:Rajdhani;font-weight:700;font-size:24px">What the battery earned · live</div>
+    <div style="font-size:12px;color:#C6D3DC"><%= period %></div>
+    <% income_rows.each do |r| %>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;padding:7px 10px;border-radius:6px;background:<%= r[:bg] %>;font-size:14px">
+        <span style="color:<%= r[:kc] %>"><%= r[:k] %></span><span style="font-family:Rajdhani;font-weight:700;font-size:<%= r[:fs] %>;color:<%= r[:vc] %>"><%= r[:v] %></span>
+      </div>
+    <% end %>
+    <div style="padding:10px 12px;border-radius:6px;background:#2E4A5E;display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:14px">Ελένη’s share · <%= eleni_tokens %> tokens</span><span style="font-family:Rajdhani;font-weight:700;font-size:24px;color:#FFD27A"><%= eleni_share %></span>
+    </div>
+    <div style="font-size:11px;color:#C6D3DC">Simulated sunny days fill the battery every day, faster than the yearly plan of 300 full cycles. Price index is modelled, not market data.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+    <div style="font-family:Rajdhani;font-weight:700;font-size:24px">Per container per year · central plan</div>
+    <div style="font-size:12px;color:#C6D3DC">Research-based estimate · 250 + 50 full cycles a year · 20-year life</div>
+    <% plan_rows.each do |p| %>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;padding:7px 10px;border-radius:6px;background:<%= p[:bg] %>;font-size:14px">
+        <span style="color:#E3ECF2"><%= p[:k] %></span><span style="font-family:Rajdhani;font-weight:700;font-size:<%= p[:fs] %>;color:<%= p[:vc] %>"><%= p[:v] %></span>
+      </div>
+    <% end %>
+    <div style="font-size:12px;color:#E3ECF2">Energy X takes its 8% revenue share only above a 5% investor IRR.</div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+    <div style="font-family:Rajdhani;font-weight:700;font-size:24px">Proof on chain</div>
+    <% snapshot.dig("audit").each do |record| %>
+      <div style="padding:7px 10px;border-radius:6px;background:#16252F;display:flex;flex-direction:column;gap:2px">
+        <div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:600;color:#7FE3DD"><%= record["kind"] %></span><span style="font-family:'JetBrains Mono';font-size:11px;color:#C6D3DC">#<%= record["seq"] %></span></div>
+        <div style="font-size:12px;color:#E3ECF2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= record["text"] %></div>
+        <div style="font-family:'JetBrains Mono';font-size:11px;color:#9FB6C6"><%= record["hash"].to_s[0, 32] %></div>
+      </div>
+    <% end %>
+    <% checks.each do |k| %>
+      <div style="padding:7px 10px;border-radius:6px;background:#16252F;display:flex;justify-content:space-between;font-size:13px"><span><%= k[:label] %></span><span style="font-weight:700;color:<%= k[:color] %>"><%= k[:state] %></span></div>
+    <% end %>
+    <div style="display:flex;flex-wrap:wrap;gap:6px">
+      <% provider_chips.each do |chip| %>
+        <span style="padding:3px 7px;border-radius:4px;font-size:11px;background:#3C2E5A;color:#DCC8FF"><%= chip %></span>
+      <% end %>
+    </div>
+  </div>
+</div>

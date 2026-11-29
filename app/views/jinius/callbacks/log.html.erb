@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Jinius callbacks</title>
+<style>body{font:14px/1.4 monospace;margin:1rem}pre{background:#f4f4f4;padding:.5rem;white-space:pre-wrap;word-break:break-all}hr{margin:1rem 0}</style></head>
+<body>
+<h1>Jinius callbacks (last 50, newest first)</h1>
+<% if @callbacks.empty? %><p>Nothing received yet.</p><% end %>
+<% @callbacks.each do |c| %>
+<hr>
+<p><strong>#<%= c.id %></strong> <%= c.received_at.utc.iso8601(3) %> · <%= c.http_method %> · <%= c.content_type.presence || "(no content type)" %> · from <%= c.remote_ip %> · secret_seen: <%= c.secret_seen %><%= " · TRUNCATED" if c.truncated %></p>
+<p>headers</p><pre><%= JSON.pretty_generate(c.headers) %></pre>
+<p>query</p><pre><%= JSON.pretty_generate(c.query) %></pre>
+<p>body</p><pre><%= c.pretty_body %></pre>
+<% end %>
+</body></html>

@@ -1,0 +1,2 @@
+class LedgerEvent < ApplicationRecord
+end

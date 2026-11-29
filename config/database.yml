@@ -28,5 +28,6 @@ local: &local
 production:
   <<: *default
   database: <%= EnergyX::DatabaseEnvironment::PRODUCTION_DATABASE %>
+  host: <%= ENV["ENERGY_X_DATABASE_HOST"] %>
   username: energy_x
   password: <%= ENV["ENERGY_X_DATABASE_PASSWORD"] %>

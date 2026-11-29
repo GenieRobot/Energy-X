@@ -1,0 +1,28 @@
+<div id="project-page" data-project-status="<%= @project["status"] %>" class="hx gl fd" style="position:absolute;right:16px;top:96px;bottom:84px;width:740px;padding:20px 22px;display:flex;flex-direction:column;gap:12px">
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div style="display:flex;align-items:center;gap:10px"><span style="padding:4px 8px;border-radius:4px;background:#7FE3DD;color:#0B151D;font-size:11px;font-weight:700;letter-spacing:.8px">PUBLIC</span><div style="font-family:Rajdhani;font-weight:700;font-size:26px"><%= @project["name"] %></div></div>
+    <div style="font-size:12px;color:#C6D3DC">ERC-1155 · <%= @project["code"] %></div>
+  </div>
+  <div style="font-size:13px;color:#C6D3DC"><%= meta_text %> · project page, visible to everyone</div>
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <div style="font-family:Rajdhani;font-weight:700;font-size:56px;line-height:1;color:#7FE3DD"><%= @project["pct"] %>%</div>
+    <div style="font-size:15px;color:#E3ECF2"><%= eur(@project["raised_cents"]) %> of <%= eur(@project["goal_cents"]) %> · <%= @project["holders"] %> holders</div>
+  </div>
+  <div style="height:18px;border-radius:9px;background:#16252F;overflow:hidden"><div style="height:100%;width:<%= @project["pct"] %>%;background:#3FD0C9;transition:width .4s"></div></div>
+  <div style="font-size:13px;font-weight:600;color:<%= status_color %>"><%= status_text %></div>
+  <div style="padding:10px 12px;border-radius:8px;background:#16252F99;display:flex;flex-direction:column;gap:4px">
+    <div style="display:flex;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.8px"><span style="color:#7FE3DD">BANK OF CYPRUS API · LAST RESPONSE</span><% if @boc %><span style="color:#FFD983"><%= mode_badge(@boc["mode"]) %></span><% end %></div>
+    <div style="font-family:'JetBrains Mono';font-size:12px;color:<%= response_color %>;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= response_text %></div>
+  </div>
+  <div style="font-size:12px;color:#C6D3DC;letter-spacing:.6px">LIVE PURCHASES · CITIZENS, COMPANIES, INSTITUTIONS · EACH ON CHAIN</div>
+  <div style="flex:1;display:flex;flex-direction:column;gap:6px;overflow:hidden">
+    <% @project["feed"].each do |row| %>
+      <div style="display:grid;grid-template-columns:minmax(0,1fr) 90px 110px 130px;gap:10px;align-items:center;padding:8px 10px;border-radius:6px;background:#16252F99;font-size:13px">
+        <div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><%= row["who"] %></div>
+        <div style="font-size:11px;color:<%= FEED_COLORS.fetch(row["kind"], "#C6D3DC") %>"><%= row["kind"] %></div>
+        <div style="text-align:right;font-weight:600"><%= eur(row["amount_cents"]) %></div>
+        <div style="text-align:right;font-family:'JetBrains Mono';font-size:11px;color:#C6D3DC">#<%= row["audit_seq"] %> <%= row["hash8"] %></div>
+      </div>
+    <% end %>
+  </div>
+</div>

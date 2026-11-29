@@ -1,0 +1,67 @@
+<div id="new-project" class="hx gl fd" style="position:absolute;right:16px;top:96px;bottom:84px;width:560px;padding:20px 22px;display:flex;flex-direction:column;gap:14px;overflow:auto">
+  <style>
+    #new-project [data-sites]{display:none}
+    #new-project:has(#acat option[value="B"]:checked) [data-sites="B"],
+    #new-project:has(#acat option[value="C"]:checked) [data-sites="C"]{display:flex}
+    #new-project [data-preview]{display:none}
+    <% capacities.each do |mwh| %>
+    #new-project:has(#acap option[value="<%= mwh %>"]:checked) [data-preview="<%= mwh %>"]{display:flex}
+    <% end %>
+    #new-project:has(#acat option[value="C"]:checked) [data-ctrl-only]{display:block}
+    #new-project [data-ctrl-only]{display:none}
+    #new-project .site{display:inline-flex;align-items:center;height:40px;padding:0 12px;border-radius:6px;border:1px solid #6A889E;color:#F4F8FA;font-weight:600;font-size:13px;cursor:pointer}
+    #new-project .site:has(input:checked){background:#3FD0C9;border-color:#3FD0C9;color:#0B151D}
+    #new-project .site input{position:absolute;opacity:0;pointer-events:none}
+  </style>
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div style="display:flex;align-items:center;gap:10px"><span style="padding:4px 8px;border-radius:4px;background:#DCC8FF;color:#0B151D;font-size:11px;font-weight:700;letter-spacing:.8px">ADMIN</span><div style="font-family:Rajdhani;font-weight:700;font-size:26px">Energy X · new project</div></div>
+    <div style="font-size:12px;color:#C6D3DC">pick a site</div>
+  </div>
+  <%= form_with url: "/admin/projects", format: :turbo_stream, style: "display:flex;flex-direction:column;gap:14px;flex:1;min-height:0" do %>
+    <div style="display:flex;gap:10px;align-items:center">
+      <label for="acat" style="font-size:13px;color:#C6D3DC;width:100px">Category</label>
+      <select id="acat" name="category" class="sel" onchange="this.form.querySelector('[data-sites=&quot;' + this.value + '&quot;] input').checked = true">
+        <% categories.each_with_index do |(value, text), i| %>
+          <option value="<%= value %>"<%= " selected" if i.zero? %>><%= text %></option>
+        <% end %>
+      </select>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center">
+      <label for="acap" style="font-size:13px;color:#C6D3DC;width:100px">Capacity</label>
+      <select id="acap" name="capacity_mwh" class="sel">
+        <% capacities.each_with_index do |mwh, i| %>
+          <option value="<%= mwh %>"<%= " selected" if i.zero? %>><%= mwh %> MWh</option>
+        <% end %>
+      </select>
+    </div>
+    <% sites.each_with_index do |(category, names), c| %>
+      <fieldset data-sites="<%= category %>" style="border:0;margin:0;padding:0;gap:8px;flex-wrap:wrap;align-items:center">
+        <legend style="position:absolute;opacity:0">Site</legend>
+        <% names.each_with_index do |name, i| %>
+          <label class="site"><input type="radio" name="site" value="<%= name %>"<%= " checked" if c.zero? && i.zero? %> aria-label="<%= name %>"><%= name %></label>
+        <% end %>
+      </fieldset>
+    <% end %>
+    <div style="padding:14px;border-radius:8px;background:#16252F99;display:flex;flex-direction:column;gap:10px">
+      <div style="font-size:12px;color:#C6D3DC;letter-spacing:.6px">BUILD PREVIEW</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;min-height:56px">
+        <svg data-ctrl-only width="52" height="56" viewBox="0 0 52 56" role="img" aria-label="Control building"><path d="M4 22 L26 10 L48 22 L48 52 L4 52 Z" fill="#D9A983"></path><rect x="20" y="36" width="12" height="16" fill="#7A5236"></rect><path d="M26 10 V2" stroke="#F4F8FA" stroke-width="2"></path></svg>
+        <% capacities.each do |mwh| %>
+          <div data-preview="<%= mwh %>" style="gap:8px;align-items:flex-end">
+            <% containers(mwh).times do %>
+              <svg width="52" height="40" viewBox="0 0 52 40" role="img" aria-label="Battery container"><rect x="2" y="8" width="48" height="30" rx="2" fill="#5FB7AF"></rect><path d="M14 16 V30 M26 16 V30 M38 16 V30" stroke="#0B151D" stroke-width="2" fill="none"></path></svg>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+      <% capacities.each do |mwh| %>
+        <div data-preview="<%= mwh %>" style="flex-direction:column;gap:10px">
+          <div style="font-size:12px;color:#C6D3DC"><%= preview_label(mwh) %></div>
+          <div style="display:flex;justify-content:space-between;font-size:14px"><span style="color:#C6D3DC">Funding goal (1 token = €1)</span><span style="font-weight:600"><%= goal(mwh) %></span></div>
+        </div>
+      <% end %>
+      <div style="font-size:12px;color:#C6D3DC">Goal = capacity × €200,000 per MWh · €1M per 5 MWh container (estimate: €0.8M build + €0.2M planning and reserve)</div>
+    </div>
+    <button type="submit" style="width:100%;flex:none;height:52px;border-radius:8px;border:0;background:#3FD0C9;color:#0B151D;font-weight:700;font-size:16px;cursor:pointer">Launch project</button>
+  <% end %>
+</div>
